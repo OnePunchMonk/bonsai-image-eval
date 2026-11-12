@@ -59,6 +59,12 @@ def gen(system: str, te: str, seeds: list, res: int, limit: int, tag: str, quant
                 if isinstance(c, nn.Linear): setattr(m, n, HQQLinear(c, qcfg, compute_dtype=torch.bfloat16, device="cuda"))
                 else: swap(c)
         swap(te_m.model.layers); torch.cuda.empty_cache()
+    if te == "prism_hqq":  # Prism's shipped HQQ int4 Qwen3 pack (gemlite repo), loaded with the hqq library
+        from huggingface_hub import snapshot_download
+        from hqq.models.hf.base import AutoHQQHFModel
+        p = snapshot_download("prism-ml/bonsai-image-binary-4B-gemlite-1bit", allow_patterns=["text_encoder-hqq-4bit/*"])
+        old = pipe.text_encoder; pipe.text_encoder = None; del old; torch.cuda.empty_cache()
+        pipe.text_encoder = AutoHQQHFModel.from_quantized(p + "/text_encoder-hqq-4bit", compute_dtype=torch.bfloat16, device="cuda")
     cache.commit()
     prompts = [json.loads(l) for l in open("/meta.jsonl")][: limit or None]
     torch.cuda.reset_peak_memory_stats()

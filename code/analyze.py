@@ -1,6 +1,6 @@
 """Pull results from the volume, compute prompt-bootstrap CIs and paired gaps vs ref. Usage: python3 analyze.py"""
 import json, subprocess, numpy as np, pandas as pd, io, os
-TAGS = ["ref_r512","bin_r512","tern_r512","ref_nf4_r512","ref_hqq4_r512","bin_hqq4_r512","tern_hqq4_r512","ref_r1024","bin_r1024"]
+TAGS = ["ref_r512","bin_r512","tern_r512","ref_nf4_r512","ref_hqq4_r512","bin_hqq4_r512","tern_hqq4_r512","ref_r1024","bin_r1024","ref_int8rtn_r512","ref_prism_r512","bin_prism_r512"]
 os.makedirs("res", exist_ok=True); rng = np.random.default_rng(0)
 def get(tag, f):
     p = f"res/{tag}_{f}"
