@@ -1,0 +1,1334 @@
+{
+ "context_embedder.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": false,
+  "sign_agree": 0.9379483461380005,
+  "scale_vs_meanabs_ratio": 0.9861657023429871,
+  "corr": 0.9672762155532837,
+  "n": 23592960
+ },
+ "double_stream_modulation_img.linear.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": false,
+  "sign_agree": 0.9844914078712463,
+  "scale_vs_meanabs_ratio": 0.9970338344573975,
+  "corr": 0.9985681772232056,
+  "n": 56623104
+ },
+ "double_stream_modulation_txt.linear.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": false,
+  "sign_agree": 0.9889782667160034,
+  "scale_vs_meanabs_ratio": 0.9964531660079956,
+  "corr": 0.9988439083099365,
+  "n": 56623104
+ },
+ "norm_out.linear.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": false,
+  "sign_agree": 0.91081303358078,
+  "scale_vs_meanabs_ratio": 1.0921649932861328,
+  "corr": 0.9998884201049805,
+  "n": 18874368
+ },
+ "proj_out.weight": {
+  "kind": "small",
+  "identical": true,
+  "maxabs": 0.0,
+  "n": 393216
+ },
+ "single_stream_modulation.linear.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": false,
+  "sign_agree": 0.9730929732322693,
+  "scale_vs_meanabs_ratio": 1.0040785074234009,
+  "corr": 0.9882088899612427,
+  "n": 28311552
+ },
+ "single_transformer_blocks.0.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0234375,
+  "n": 128
+ },
+ "single_transformer_blocks.0.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0234375,
+  "n": 128
+ },
+ "single_transformer_blocks.0.attn.to_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9312561750411987,
+  "scale_vs_meanabs_ratio": 0.9567145109176636,
+  "corr": 0.7724103927612305,
+  "n": 37748736
+ },
+ "single_transformer_blocks.0.attn.to_qkv_mlp_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9245649576187134,
+  "scale_vs_meanabs_ratio": 0.9546433687210083,
+  "corr": 0.7740285992622375,
+  "n": 84934656
+ },
+ "single_transformer_blocks.1.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.03125,
+  "n": 128
+ },
+ "single_transformer_blocks.1.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.03125,
+  "n": 128
+ },
+ "single_transformer_blocks.1.attn.to_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9306375980377197,
+  "scale_vs_meanabs_ratio": 0.9629730582237244,
+  "corr": 0.7729284763336182,
+  "n": 37748736
+ },
+ "single_transformer_blocks.1.attn.to_qkv_mlp_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9315232634544373,
+  "scale_vs_meanabs_ratio": 0.9728163480758667,
+  "corr": 0.7771704792976379,
+  "n": 84934656
+ },
+ "single_transformer_blocks.10.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0625,
+  "n": 128
+ },
+ "single_transformer_blocks.10.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0546875,
+  "n": 128
+ },
+ "single_transformer_blocks.10.attn.to_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.8955252170562744,
+  "scale_vs_meanabs_ratio": 0.9617417454719543,
+  "corr": 0.7496299743652344,
+  "n": 37748736
+ },
+ "single_transformer_blocks.10.attn.to_qkv_mlp_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.8931295275688171,
+  "scale_vs_meanabs_ratio": 0.9411976337432861,
+  "corr": 0.7614995837211609,
+  "n": 84934656
+ },
+ "single_transformer_blocks.11.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.046875,
+  "n": 128
+ },
+ "single_transformer_blocks.11.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.046875,
+  "n": 128
+ },
+ "single_transformer_blocks.11.attn.to_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.8834197521209717,
+  "scale_vs_meanabs_ratio": 0.9424258470535278,
+  "corr": 0.7396734356880188,
+  "n": 37748736
+ },
+ "single_transformer_blocks.11.attn.to_qkv_mlp_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.8841708898544312,
+  "scale_vs_meanabs_ratio": 0.9225017428398132,
+  "corr": 0.7592232823371887,
+  "n": 84934656
+ },
+ "single_transformer_blocks.12.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0390625,
+  "n": 128
+ },
+ "single_transformer_blocks.12.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0390625,
+  "n": 128
+ },
+ "single_transformer_blocks.12.attn.to_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.8708780407905579,
+  "scale_vs_meanabs_ratio": 0.9314641952514648,
+  "corr": 0.7323875427246094,
+  "n": 37748736
+ },
+ "single_transformer_blocks.12.attn.to_qkv_mlp_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.8776674866676331,
+  "scale_vs_meanabs_ratio": 0.9242671728134155,
+  "corr": 0.7582504153251648,
+  "n": 84934656
+ },
+ "single_transformer_blocks.13.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.03125,
+  "n": 128
+ },
+ "single_transformer_blocks.13.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.03125,
+  "n": 128
+ },
+ "single_transformer_blocks.13.attn.to_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.8566723465919495,
+  "scale_vs_meanabs_ratio": 0.9259738922119141,
+  "corr": 0.718476414680481,
+  "n": 37748736
+ },
+ "single_transformer_blocks.13.attn.to_qkv_mlp_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.8640930652618408,
+  "scale_vs_meanabs_ratio": 0.9224956035614014,
+  "corr": 0.7527459859848022,
+  "n": 84934656
+ },
+ "single_transformer_blocks.14.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0390625,
+  "n": 128
+ },
+ "single_transformer_blocks.14.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0390625,
+  "n": 128
+ },
+ "single_transformer_blocks.14.attn.to_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.8421887159347534,
+  "scale_vs_meanabs_ratio": 0.9172102808952332,
+  "corr": 0.7016858458518982,
+  "n": 37748736
+ },
+ "single_transformer_blocks.14.attn.to_qkv_mlp_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.8468806743621826,
+  "scale_vs_meanabs_ratio": 0.9075312614440918,
+  "corr": 0.7493665814399719,
+  "n": 84934656
+ },
+ "single_transformer_blocks.15.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.046875,
+  "n": 128
+ },
+ "single_transformer_blocks.15.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.046875,
+  "n": 128
+ },
+ "single_transformer_blocks.15.attn.to_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.8284964561462402,
+  "scale_vs_meanabs_ratio": 0.9024460315704346,
+  "corr": 0.6893888115882874,
+  "n": 37748736
+ },
+ "single_transformer_blocks.15.attn.to_qkv_mlp_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.8332154154777527,
+  "scale_vs_meanabs_ratio": 0.8927512168884277,
+  "corr": 0.7312970757484436,
+  "n": 84934656
+ },
+ "single_transformer_blocks.16.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.03125,
+  "n": 128
+ },
+ "single_transformer_blocks.16.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.03125,
+  "n": 128
+ },
+ "single_transformer_blocks.16.attn.to_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.8140972852706909,
+  "scale_vs_meanabs_ratio": 0.8975616097450256,
+  "corr": 0.6739571690559387,
+  "n": 37748736
+ },
+ "single_transformer_blocks.16.attn.to_qkv_mlp_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.8200050592422485,
+  "scale_vs_meanabs_ratio": 0.8885030150413513,
+  "corr": 0.7139139175415039,
+  "n": 84934656
+ },
+ "single_transformer_blocks.17.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.046875,
+  "n": 128
+ },
+ "single_transformer_blocks.17.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.03125,
+  "n": 128
+ },
+ "single_transformer_blocks.17.attn.to_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.8132391571998596,
+  "scale_vs_meanabs_ratio": 0.9174495339393616,
+  "corr": 0.6767837405204773,
+  "n": 37748736
+ },
+ "single_transformer_blocks.17.attn.to_qkv_mlp_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.8236057758331299,
+  "scale_vs_meanabs_ratio": 0.9094194769859314,
+  "corr": 0.7328980565071106,
+  "n": 84934656
+ },
+ "single_transformer_blocks.18.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.015625,
+  "n": 128
+ },
+ "single_transformer_blocks.18.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.03125,
+  "n": 128
+ },
+ "single_transformer_blocks.18.attn.to_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.8178686499595642,
+  "scale_vs_meanabs_ratio": 0.9358088970184326,
+  "corr": 0.6847007870674133,
+  "n": 37748736
+ },
+ "single_transformer_blocks.18.attn.to_qkv_mlp_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.8271694183349609,
+  "scale_vs_meanabs_ratio": 0.9298864006996155,
+  "corr": 0.7423272132873535,
+  "n": 84934656
+ },
+ "single_transformer_blocks.19.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.046875,
+  "n": 128
+ },
+ "single_transformer_blocks.19.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.046875,
+  "n": 128
+ },
+ "single_transformer_blocks.19.attn.to_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.8440737724304199,
+  "scale_vs_meanabs_ratio": 0.9894076585769653,
+  "corr": 0.6953136920928955,
+  "n": 37748736
+ },
+ "single_transformer_blocks.19.attn.to_qkv_mlp_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.8576528429985046,
+  "scale_vs_meanabs_ratio": 0.9486002922058105,
+  "corr": 0.7505077719688416,
+  "n": 84934656
+ },
+ "single_transformer_blocks.2.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0234375,
+  "n": 128
+ },
+ "single_transformer_blocks.2.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.03125,
+  "n": 128
+ },
+ "single_transformer_blocks.2.attn.to_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9266526699066162,
+  "scale_vs_meanabs_ratio": 0.9626871943473816,
+  "corr": 0.7709715962409973,
+  "n": 37748736
+ },
+ "single_transformer_blocks.2.attn.to_qkv_mlp_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9284769892692566,
+  "scale_vs_meanabs_ratio": 0.970636248588562,
+  "corr": 0.7748353481292725,
+  "n": 84934656
+ },
+ "single_transformer_blocks.3.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.015625,
+  "n": 128
+ },
+ "single_transformer_blocks.3.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0234375,
+  "n": 128
+ },
+ "single_transformer_blocks.3.attn.to_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9226044416427612,
+  "scale_vs_meanabs_ratio": 0.9662603735923767,
+  "corr": 0.7681353092193604,
+  "n": 37748736
+ },
+ "single_transformer_blocks.3.attn.to_qkv_mlp_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9231806397438049,
+  "scale_vs_meanabs_ratio": 0.9665088653564453,
+  "corr": 0.7718432545661926,
+  "n": 84934656
+ },
+ "single_transformer_blocks.4.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.04296875,
+  "n": 128
+ },
+ "single_transformer_blocks.4.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0390625,
+  "n": 128
+ },
+ "single_transformer_blocks.4.attn.to_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.916560709476471,
+  "scale_vs_meanabs_ratio": 0.9731411337852478,
+  "corr": 0.7634134888648987,
+  "n": 37748736
+ },
+ "single_transformer_blocks.4.attn.to_qkv_mlp_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9186373353004456,
+  "scale_vs_meanabs_ratio": 0.9683852791786194,
+  "corr": 0.7690013647079468,
+  "n": 84934656
+ },
+ "single_transformer_blocks.5.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.04296875,
+  "n": 128
+ },
+ "single_transformer_blocks.5.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.029296875,
+  "n": 128
+ },
+ "single_transformer_blocks.5.attn.to_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9123706817626953,
+  "scale_vs_meanabs_ratio": 0.9843873977661133,
+  "corr": 0.7569835782051086,
+  "n": 37748736
+ },
+ "single_transformer_blocks.5.attn.to_qkv_mlp_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9122834205627441,
+  "scale_vs_meanabs_ratio": 0.9748280048370361,
+  "corr": 0.7675817012786865,
+  "n": 84934656
+ },
+ "single_transformer_blocks.6.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0390625,
+  "n": 128
+ },
+ "single_transformer_blocks.6.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0390625,
+  "n": 128
+ },
+ "single_transformer_blocks.6.attn.to_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9139997959136963,
+  "scale_vs_meanabs_ratio": 0.9772045612335205,
+  "corr": 0.7661433815956116,
+  "n": 37748736
+ },
+ "single_transformer_blocks.6.attn.to_qkv_mlp_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9135182499885559,
+  "scale_vs_meanabs_ratio": 0.9695540070533752,
+  "corr": 0.7713558673858643,
+  "n": 84934656
+ },
+ "single_transformer_blocks.7.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0703125,
+  "n": 128
+ },
+ "single_transformer_blocks.7.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0703125,
+  "n": 128
+ },
+ "single_transformer_blocks.7.attn.to_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9097012281417847,
+  "scale_vs_meanabs_ratio": 0.9687756299972534,
+  "corr": 0.7622982859611511,
+  "n": 37748736
+ },
+ "single_transformer_blocks.7.attn.to_qkv_mlp_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9055821895599365,
+  "scale_vs_meanabs_ratio": 0.9538613557815552,
+  "corr": 0.7657569050788879,
+  "n": 84934656
+ },
+ "single_transformer_blocks.8.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.046875,
+  "n": 128
+ },
+ "single_transformer_blocks.8.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.046875,
+  "n": 128
+ },
+ "single_transformer_blocks.8.attn.to_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.906261682510376,
+  "scale_vs_meanabs_ratio": 0.965097188949585,
+  "corr": 0.7586517930030823,
+  "n": 37748736
+ },
+ "single_transformer_blocks.8.attn.to_qkv_mlp_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9019338488578796,
+  "scale_vs_meanabs_ratio": 0.9451108574867249,
+  "corr": 0.7712073922157288,
+  "n": 84934656
+ },
+ "single_transformer_blocks.9.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0703125,
+  "n": 128
+ },
+ "single_transformer_blocks.9.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0703125,
+  "n": 128
+ },
+ "single_transformer_blocks.9.attn.to_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9012291431427002,
+  "scale_vs_meanabs_ratio": 0.9649317264556885,
+  "corr": 0.7545221447944641,
+  "n": 37748736
+ },
+ "single_transformer_blocks.9.attn.to_qkv_mlp_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.8958035707473755,
+  "scale_vs_meanabs_ratio": 0.9381663799285889,
+  "corr": 0.7614742517471313,
+  "n": 84934656
+ },
+ "time_guidance_embed.timestep_embedder.linear_1.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.042266845703125,
+  "n": 786432
+ },
+ "time_guidance_embed.timestep_embedder.linear_2.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": false,
+  "sign_agree": 0.9662678837776184,
+  "scale_vs_meanabs_ratio": 0.9742915034294128,
+  "corr": 0.9941855669021606,
+  "n": 9437184
+ },
+ "transformer_blocks.0.attn.add_k_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9653494954109192,
+  "scale_vs_meanabs_ratio": 0.9913147687911987,
+  "corr": 0.7928318977355957,
+  "n": 9437184
+ },
+ "transformer_blocks.0.attn.add_q_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9670181274414062,
+  "scale_vs_meanabs_ratio": 0.9993262887001038,
+  "corr": 0.7960782051086426,
+  "n": 9437184
+ },
+ "transformer_blocks.0.attn.add_v_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9622393846511841,
+  "scale_vs_meanabs_ratio": 0.9951094388961792,
+  "corr": 0.7946255207061768,
+  "n": 9437184
+ },
+ "transformer_blocks.0.attn.norm_added_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.015625,
+  "n": 128
+ },
+ "transformer_blocks.0.attn.norm_added_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.01171875,
+  "n": 128
+ },
+ "transformer_blocks.0.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.03125,
+  "n": 128
+ },
+ "transformer_blocks.0.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0390625,
+  "n": 128
+ },
+ "transformer_blocks.0.attn.to_add_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9685577750205994,
+  "scale_vs_meanabs_ratio": 1.0098069906234741,
+  "corr": 0.8052510023117065,
+  "n": 9437184
+ },
+ "transformer_blocks.0.attn.to_k.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9403733015060425,
+  "scale_vs_meanabs_ratio": 0.9088214039802551,
+  "corr": 0.7373756170272827,
+  "n": 9437184
+ },
+ "transformer_blocks.0.attn.to_out.0.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9595922827720642,
+  "scale_vs_meanabs_ratio": 1.006447196006775,
+  "corr": 0.7966755628585815,
+  "n": 9437184
+ },
+ "transformer_blocks.0.attn.to_q.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9544399976730347,
+  "scale_vs_meanabs_ratio": 0.9615144729614258,
+  "corr": 0.7647352814674377,
+  "n": 9437184
+ },
+ "transformer_blocks.0.attn.to_v.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.977569043636322,
+  "scale_vs_meanabs_ratio": 1.0367814302444458,
+  "corr": 0.7822426557540894,
+  "n": 9437184
+ },
+ "transformer_blocks.0.ff.linear_in.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.941454291343689,
+  "scale_vs_meanabs_ratio": 1.0015803575515747,
+  "corr": 0.7691822052001953,
+  "n": 56623104
+ },
+ "transformer_blocks.0.ff.linear_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9355124235153198,
+  "scale_vs_meanabs_ratio": 0.9941264986991882,
+  "corr": 0.7485417127609253,
+  "n": 28311552
+ },
+ "transformer_blocks.0.ff_context.linear_in.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9549242854118347,
+  "scale_vs_meanabs_ratio": 0.9908739924430847,
+  "corr": 0.7852837443351746,
+  "n": 56623104
+ },
+ "transformer_blocks.0.ff_context.linear_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.957793653011322,
+  "scale_vs_meanabs_ratio": 0.9960678815841675,
+  "corr": 0.7900858521461487,
+  "n": 28311552
+ },
+ "transformer_blocks.1.attn.add_k_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9588170647621155,
+  "scale_vs_meanabs_ratio": 0.9919542670249939,
+  "corr": 0.7926156520843506,
+  "n": 9437184
+ },
+ "transformer_blocks.1.attn.add_q_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9581519365310669,
+  "scale_vs_meanabs_ratio": 0.990924596786499,
+  "corr": 0.7918426394462585,
+  "n": 9437184
+ },
+ "transformer_blocks.1.attn.add_v_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9598084688186646,
+  "scale_vs_meanabs_ratio": 1.010892391204834,
+  "corr": 0.7935577630996704,
+  "n": 9437184
+ },
+ "transformer_blocks.1.attn.norm_added_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0234375,
+  "n": 128
+ },
+ "transformer_blocks.1.attn.norm_added_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.03125,
+  "n": 128
+ },
+ "transformer_blocks.1.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.03125,
+  "n": 128
+ },
+ "transformer_blocks.1.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0390625,
+  "n": 128
+ },
+ "transformer_blocks.1.attn.to_add_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9652599692344666,
+  "scale_vs_meanabs_ratio": 1.0251998901367188,
+  "corr": 0.8023748993873596,
+  "n": 9437184
+ },
+ "transformer_blocks.1.attn.to_k.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9517070055007935,
+  "scale_vs_meanabs_ratio": 0.9804221391677856,
+  "corr": 0.776921808719635,
+  "n": 9437184
+ },
+ "transformer_blocks.1.attn.to_out.0.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9464954733848572,
+  "scale_vs_meanabs_ratio": 0.9792211055755615,
+  "corr": 0.7907165288925171,
+  "n": 9437184
+ },
+ "transformer_blocks.1.attn.to_q.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9484604597091675,
+  "scale_vs_meanabs_ratio": 0.977219820022583,
+  "corr": 0.7787013649940491,
+  "n": 9437184
+ },
+ "transformer_blocks.1.attn.to_v.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9624489545822144,
+  "scale_vs_meanabs_ratio": 1.0066474676132202,
+  "corr": 0.7837971448898315,
+  "n": 9437184
+ },
+ "transformer_blocks.1.ff.linear_in.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9318023324012756,
+  "scale_vs_meanabs_ratio": 0.9675793647766113,
+  "corr": 0.7657842636108398,
+  "n": 56623104
+ },
+ "transformer_blocks.1.ff.linear_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9344912171363831,
+  "scale_vs_meanabs_ratio": 0.9915139675140381,
+  "corr": 0.7701155543327332,
+  "n": 28311552
+ },
+ "transformer_blocks.1.ff_context.linear_in.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9517806768417358,
+  "scale_vs_meanabs_ratio": 0.9921454191207886,
+  "corr": 0.7831655144691467,
+  "n": 56623104
+ },
+ "transformer_blocks.1.ff_context.linear_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9549521207809448,
+  "scale_vs_meanabs_ratio": 0.9975464344024658,
+  "corr": 0.7879799604415894,
+  "n": 28311552
+ },
+ "transformer_blocks.2.attn.add_k_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9578291773796082,
+  "scale_vs_meanabs_ratio": 0.9936214089393616,
+  "corr": 0.7908823490142822,
+  "n": 9437184
+ },
+ "transformer_blocks.2.attn.add_q_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9571767449378967,
+  "scale_vs_meanabs_ratio": 0.9935929179191589,
+  "corr": 0.7916070222854614,
+  "n": 9437184
+ },
+ "transformer_blocks.2.attn.add_v_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.96062171459198,
+  "scale_vs_meanabs_ratio": 1.0116697549819946,
+  "corr": 0.793249785900116,
+  "n": 9437184
+ },
+ "transformer_blocks.2.attn.norm_added_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0234375,
+  "n": 128
+ },
+ "transformer_blocks.2.attn.norm_added_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0234375,
+  "n": 128
+ },
+ "transformer_blocks.2.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0390625,
+  "n": 128
+ },
+ "transformer_blocks.2.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0390625,
+  "n": 128
+ },
+ "transformer_blocks.2.attn.to_add_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9640166163444519,
+  "scale_vs_meanabs_ratio": 1.015414834022522,
+  "corr": 0.8002020716667175,
+  "n": 9437184
+ },
+ "transformer_blocks.2.attn.to_k.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9456916451454163,
+  "scale_vs_meanabs_ratio": 0.9613654017448425,
+  "corr": 0.7754616737365723,
+  "n": 9437184
+ },
+ "transformer_blocks.2.attn.to_out.0.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.939378023147583,
+  "scale_vs_meanabs_ratio": 0.959997296333313,
+  "corr": 0.7864358425140381,
+  "n": 9437184
+ },
+ "transformer_blocks.2.attn.to_q.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9493668675422668,
+  "scale_vs_meanabs_ratio": 0.9778087139129639,
+  "corr": 0.7799053192138672,
+  "n": 9437184
+ },
+ "transformer_blocks.2.attn.to_v.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9477930068969727,
+  "scale_vs_meanabs_ratio": 0.978290319442749,
+  "corr": 0.7771206498146057,
+  "n": 9437184
+ },
+ "transformer_blocks.2.ff.linear_in.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9283137917518616,
+  "scale_vs_meanabs_ratio": 0.9633120894432068,
+  "corr": 0.7639934420585632,
+  "n": 56623104
+ },
+ "transformer_blocks.2.ff.linear_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9297946095466614,
+  "scale_vs_meanabs_ratio": 0.9826558232307434,
+  "corr": 0.7684826850891113,
+  "n": 28311552
+ },
+ "transformer_blocks.2.ff_context.linear_in.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9500780701637268,
+  "scale_vs_meanabs_ratio": 0.9879254698753357,
+  "corr": 0.7814128994941711,
+  "n": 56623104
+ },
+ "transformer_blocks.2.ff_context.linear_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9525449275970459,
+  "scale_vs_meanabs_ratio": 0.9956722259521484,
+  "corr": 0.7862487435340881,
+  "n": 28311552
+ },
+ "transformer_blocks.3.attn.add_k_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9554662704467773,
+  "scale_vs_meanabs_ratio": 0.992853581905365,
+  "corr": 0.7902135252952576,
+  "n": 9437184
+ },
+ "transformer_blocks.3.attn.add_q_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9555251002311707,
+  "scale_vs_meanabs_ratio": 0.9950752258300781,
+  "corr": 0.7910937666893005,
+  "n": 9437184
+ },
+ "transformer_blocks.3.attn.add_v_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9608576893806458,
+  "scale_vs_meanabs_ratio": 1.0287020206451416,
+  "corr": 0.7935875058174133,
+  "n": 9437184
+ },
+ "transformer_blocks.3.attn.norm_added_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0234375,
+  "n": 128
+ },
+ "transformer_blocks.3.attn.norm_added_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.015625,
+  "n": 128
+ },
+ "transformer_blocks.3.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0390625,
+  "n": 128
+ },
+ "transformer_blocks.3.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0390625,
+  "n": 128
+ },
+ "transformer_blocks.3.attn.to_add_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9623956680297852,
+  "scale_vs_meanabs_ratio": 1.0174343585968018,
+  "corr": 0.7991458773612976,
+  "n": 9437184
+ },
+ "transformer_blocks.3.attn.to_k.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9439322352409363,
+  "scale_vs_meanabs_ratio": 0.9656311869621277,
+  "corr": 0.7743241786956787,
+  "n": 9437184
+ },
+ "transformer_blocks.3.attn.to_out.0.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9383995532989502,
+  "scale_vs_meanabs_ratio": 0.9651535749435425,
+  "corr": 0.7874569296836853,
+  "n": 9437184
+ },
+ "transformer_blocks.3.attn.to_q.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9475119709968567,
+  "scale_vs_meanabs_ratio": 0.9857885837554932,
+  "corr": 0.7814643979072571,
+  "n": 9437184
+ },
+ "transformer_blocks.3.attn.to_v.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9475879669189453,
+  "scale_vs_meanabs_ratio": 0.9879937767982483,
+  "corr": 0.7712361216545105,
+  "n": 9437184
+ },
+ "transformer_blocks.3.ff.linear_in.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9330109357833862,
+  "scale_vs_meanabs_ratio": 0.9814837574958801,
+  "corr": 0.7642579674720764,
+  "n": 56623104
+ },
+ "transformer_blocks.3.ff.linear_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9258759021759033,
+  "scale_vs_meanabs_ratio": 0.9803513288497925,
+  "corr": 0.7668786644935608,
+  "n": 28311552
+ },
+ "transformer_blocks.3.ff_context.linear_in.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9505962133407593,
+  "scale_vs_meanabs_ratio": 1.0013483762741089,
+  "corr": 0.7815760970115662,
+  "n": 56623104
+ },
+ "transformer_blocks.3.ff_context.linear_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9515496492385864,
+  "scale_vs_meanabs_ratio": 0.9999439716339111,
+  "corr": 0.7851064801216125,
+  "n": 28311552
+ },
+ "transformer_blocks.4.attn.add_k_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9533372521400452,
+  "scale_vs_meanabs_ratio": 0.9891334176063538,
+  "corr": 0.7887386083602905,
+  "n": 9437184
+ },
+ "transformer_blocks.4.attn.add_q_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9547123312950134,
+  "scale_vs_meanabs_ratio": 0.9939045310020447,
+  "corr": 0.7898486256599426,
+  "n": 9437184
+ },
+ "transformer_blocks.4.attn.add_v_proj.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9618628025054932,
+  "scale_vs_meanabs_ratio": 1.0320124626159668,
+  "corr": 0.7920225262641907,
+  "n": 9437184
+ },
+ "transformer_blocks.4.attn.norm_added_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.03125,
+  "n": 128
+ },
+ "transformer_blocks.4.attn.norm_added_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.03125,
+  "n": 128
+ },
+ "transformer_blocks.4.attn.norm_k.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0390625,
+  "n": 128
+ },
+ "transformer_blocks.4.attn.norm_q.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.0546875,
+  "n": 128
+ },
+ "transformer_blocks.4.attn.to_add_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9623015522956848,
+  "scale_vs_meanabs_ratio": 1.0264525413513184,
+  "corr": 0.7969909310340881,
+  "n": 9437184
+ },
+ "transformer_blocks.4.attn.to_k.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9447634816169739,
+  "scale_vs_meanabs_ratio": 0.9660073518753052,
+  "corr": 0.7740506529808044,
+  "n": 9437184
+ },
+ "transformer_blocks.4.attn.to_out.0.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9394124150276184,
+  "scale_vs_meanabs_ratio": 0.9744160175323486,
+  "corr": 0.7917047739028931,
+  "n": 9437184
+ },
+ "transformer_blocks.4.attn.to_q.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.945397138595581,
+  "scale_vs_meanabs_ratio": 0.975017786026001,
+  "corr": 0.778419017791748,
+  "n": 9437184
+ },
+ "transformer_blocks.4.attn.to_v.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9579245448112488,
+  "scale_vs_meanabs_ratio": 1.0215497016906738,
+  "corr": 0.7788016200065613,
+  "n": 9437184
+ },
+ "transformer_blocks.4.ff.linear_in.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9392881989479065,
+  "scale_vs_meanabs_ratio": 1.0079935789108276,
+  "corr": 0.7670034766197205,
+  "n": 56623104
+ },
+ "transformer_blocks.4.ff.linear_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9212234020233154,
+  "scale_vs_meanabs_ratio": 0.9697902202606201,
+  "corr": 0.7748182415962219,
+  "n": 28311552
+ },
+ "transformer_blocks.4.ff_context.linear_in.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9517979621887207,
+  "scale_vs_meanabs_ratio": 1.0109857320785522,
+  "corr": 0.7827346324920654,
+  "n": 56623104
+ },
+ "transformer_blocks.4.ff_context.linear_out.weight": {
+  "kind": "matmul",
+  "identical": false,
+  "binary_in_groups": true,
+  "sign_agree": 0.9515163898468018,
+  "scale_vs_meanabs_ratio": 1.000659704208374,
+  "corr": 0.7826015949249268,
+  "n": 28311552
+ },
+ "x_embedder.weight": {
+  "kind": "small",
+  "identical": false,
+  "maxabs": 0.02734375,
+  "n": 393216
+ }
+}

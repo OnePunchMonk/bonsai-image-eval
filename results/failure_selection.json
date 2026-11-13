@@ -1,0 +1,51 @@
+{
+ "selected": [
+  [
+   201,
+   "counting",
+   "a photo of three handbags"
+  ],
+  [
+   207,
+   "counting",
+   "a photo of three hot dogs"
+  ],
+  [
+   357,
+   "position",
+   "a photo of a fork above a hair drier"
+  ],
+  [
+   367,
+   "position",
+   "a photo of a skateboard above a person"
+  ],
+  [
+   94,
+   "two_object",
+   "a photo of a frisbee and a vase"
+  ],
+  [
+   108,
+   "two_object",
+   "a photo of a skateboard and a sink"
+  ]
+ ],
+ "stats": {
+  "counting": {
+   "n_prompts": 80,
+   "ref_all_right_bin_all_wrong": 6,
+   "tern_all_wrong_among_those": 1
+  },
+  "position": {
+   "n_prompts": 100,
+   "ref_all_right_bin_all_wrong": 7,
+   "tern_all_wrong_among_those": 0
+  },
+  "two_object": {
+   "n_prompts": 99,
+   "ref_all_right_bin_all_wrong": 5,
+   "tern_all_wrong_among_those": 1
+  }
+ }
+}

@@ -96,6 +96,31 @@ Other paired tests: resolution effect (gap at 1024px minus gap at 512px, matched
 3. Add DPG-Bench (and HPSv3) so claims do not rest on GenEval alone (est. $10-20 plus pipeline build time), and a different prompt set to test generalisation of the encoder effect.
 4. Writeup: frame as a reproducibility/ablation audit for an efficiency or reproducibility workshop. Strongest claim: the vendor's encoder confound is not harmless at 1-bit (about 0.018), while quantised Klein is near-lossless to about 2 GB.
 
+## Round 2 (2026-11-12/13): snapshot, work in progress
+Everything here is **preliminary** unless a CI is given. Lesion and autoguidance runs use 1 sample per prompt (553 images); CFG runs use 2. Code in `code/round2/`, results in `results/round2/`.
+
+**True CFG on the distilled 1-bit model recovers GenEval (survives its controls so far).** Pipeline default ignores `guidance_scale` for distilled models; we switched `is_distilled` off and used a negative prompt of "" (matched seeds 0-1, paired bootstrap over prompts):
+| Comparison | Estimate (95% CI) |
+|---|---|
+| CFG scale 1.5 / 2 / 3 on 1-bit vs no CFG | +0.049 (0.029, 0.069) / +0.093 (0.068, 0.118) / +0.102 (0.077, 0.126) |
+| CFG scale 2 on reference vs no CFG | +0.034 (0.017, 0.051) |
+| Interaction (1-bit gain minus reference gain), scale 2 | +0.058 (0.028, 0.087) |
+| Plain 8-step 1-bit minus plain 4-step (compute control) | +0.003 (-0.016, +0.023) |
+| CFG 2 minus plain 8-step | +0.090 (0.065, 0.114) |
+Per-category gain at scale 3: color attribution +0.21, two objects +0.15, counting +0.15, colors +0.09, **position only +0.02**. LPIPS diversity falls toward the reference with CFG (1-bit 0.549 -> 0.466 at scale 3; reference 0.465 -> 0.418 at scale 2). CFG does not close the gap (1-bit+CFG 0.744 vs reference+CFG 0.850).
+
+**Autoguidance with the 1-bit model as the weak model does not help.** v = v_ref + w (v_ref - v_bin): w=0.5/1/2 differ from Klein by +0.001/+0.006/+0.008 (all CIs include 0); plain 8-step Klein matches (-0.002).
+
+**Lesion study (tensor swaps between Klein and Bonsai).** Sign agreement between Klein and Bonsai binarised tensors is 92.6% on average (81-99%); Bonsai starts from Klein's signs and then trains (no tensor is identical, including the small FP16 ones). Restoring Klein tensors into 1-bit never rescues: every class scores below plain 1-bit (e.g. restoring only the non-binarised "other" tensors: 0.039). Reverse direction (binarise one class of Klein with Bonsai's tensors, seed 0): damage per parameter is roughly 5-10x higher in the 5 double-stream blocks, text side especially (text-stream MLP -0.47 from 11% of the parameters), but several swaps cost more than the entire 1-bit gap, which indicates incompatible mixing of co-trained weights rather than clean sensitivity. Suggestive only; per-category localisation was not tested.
+
+**Ordinary quantisation near 1-bit size.** 1-bit g128 plus FP16 small tensors is 0.91 GB. Ordinary 2-bit PTQ is about 1.4-1.5 GB. Data-free HQQ 2-bit (g128) collapses to noise (GenEval 0.000, 1 sample); 3-bit and fp16 runs and DPG-Bench were still running at the time of this snapshot.
+
+**Environment drift.** The Modal image installs `diffusers` from git HEAD, which drifted during the project (same seed gives different images). GenEval is unaffected within noise: reference 0.826 today vs 0.824 originally; 1-bit 0.644 vs 0.645. The commit was not pinned for the earlier runs.
+
+**Vendor kernels.** Their Gemlite pack (`transformer-gemlite-int1/state_dict.pt`) loads as plain tensors (bit-packed 1-bit weights, per-group scales and zeros), so it is loadable with the public `gemlite` library, but this was not done. The pack computes in fp16; our runs use bf16. An fp16 rerun of the unpacked weights was launched to test whether this explains our lower 1-bit counting score (0.466 vs vendor 0.590); not scored yet.
+
+**DPG-Bench.** The official ELLA scorer (mPLUG judge) was made to run (the judge model's files were fetched from ModelScope's public API and stored on the Modal volume; the official script skips the first CSV row, so 1,064 of 1,065 prompts are scored). Runs for reference, ternary, 1-bit and NF4 at 1024px (1 image per prompt) were still in progress at the time of this snapshot.
+
 ## Layout
 - `code/` generation (`gen.py`), scoring (`score.py`), diversity (`div.py`), analysis (`analyze.py`, `paired.py`, `paired2.py`), launch scripts (`run_all.sh`, `run_q5.sh`, `run_repl.sh`)
 - `prompts/` the 553 official GenEval prompts
