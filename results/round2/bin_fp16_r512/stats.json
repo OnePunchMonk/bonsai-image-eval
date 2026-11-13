@@ -1,0 +1,1 @@
+{"tag": "bin_fp16_r512", "imgs": 1, "sec": 2.396625280380249, "sec_per_img": 2.396625280380249, "peak_gb": 16.685505536, "dit_gb": 7.751089152, "quant": "none", "hybrid": "", "restored_params": 0}

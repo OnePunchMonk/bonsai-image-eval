@@ -113,13 +113,22 @@ Per-category gain at scale 3: color attribution +0.21, two objects +0.15, counti
 
 **Lesion study (tensor swaps between Klein and Bonsai).** Sign agreement between Klein and Bonsai binarised tensors is 92.6% on average (81-99%); Bonsai starts from Klein's signs and then trains (no tensor is identical, including the small FP16 ones). Restoring Klein tensors into 1-bit never rescues: every class scores below plain 1-bit (e.g. restoring only the non-binarised "other" tensors: 0.039). Reverse direction (binarise one class of Klein with Bonsai's tensors, seed 0): damage per parameter is roughly 5-10x higher in the 5 double-stream blocks, text side especially (text-stream MLP -0.47 from 11% of the parameters), but several swaps cost more than the entire 1-bit gap, which indicates incompatible mixing of co-trained weights rather than clean sensitivity. Suggestive only; per-category localisation was not tested.
 
-**Ordinary quantisation near 1-bit size.** 1-bit g128 plus FP16 small tensors is 0.91 GB. Ordinary 2-bit PTQ is about 1.4-1.5 GB. Data-free HQQ 2-bit (g128) collapses to noise (GenEval 0.000, 1 sample); 3-bit and fp16 runs and DPG-Bench were still running at the time of this snapshot.
+**Ordinary quantisation near 1-bit size.** 1-bit g128 plus FP16 small tensors is 0.91 GB. Ordinary 2-bit PTQ is about 1.4-1.5 GB. Data-free HQQ 2-bit (g128) collapses to noise (GenEval 0.000, 1 sample). HQQ 3-bit (g64, about 1.9 GB) scores 0.808 vs 0.821 for the reference run in fp16, so no ordinary quantiser we tried reaches 1-bit size with usable quality; a like-for-like size comparison remains open.
 
 **Environment drift.** The Modal image installs `diffusers` from git HEAD, which drifted during the project (same seed gives different images). GenEval is unaffected within noise: reference 0.826 today vs 0.824 originally; 1-bit 0.644 vs 0.645. The commit was not pinned for the earlier runs.
 
-**Vendor kernels.** Their Gemlite pack (`transformer-gemlite-int1/state_dict.pt`) loads as plain tensors (bit-packed 1-bit weights, per-group scales and zeros), so it is loadable with the public `gemlite` library, but this was not done. The pack computes in fp16; our runs use bf16. An fp16 rerun of the unpacked weights was launched to test whether this explains our lower 1-bit counting score (0.466 vs vendor 0.590); not scored yet.
+**Vendor kernels.** Their Gemlite pack (`transformer-gemlite-int1/state_dict.pt`) loads as plain tensors (bit-packed 1-bit weights, per-group scales and zeros), so it is loadable with the public `gemlite` library, but this was not done. The pack computes in fp16; our runs use bf16. An fp16 rerun of the unpacked weights does not explain our lower 1-bit counting score (0.466 vs vendor 0.590): 1-bit overall is 0.646 in fp16 vs 0.645 in bf16, reference 0.821 (fp16) vs 0.824.
 
-**DPG-Bench.** The official ELLA scorer (mPLUG judge) was made to run (the judge model's files were fetched from ModelScope's public API and stored on the Modal volume; the official script skips the first CSV row, so 1,064 of 1,065 prompts are scored). Runs for reference, ternary, 1-bit and NF4 at 1024px (1 image per prompt) were still in progress at the time of this snapshot.
+**DPG-Bench.** The official ELLA scorer (mPLUG judge) was made to run (the judge model's files were fetched from ModelScope's public API and stored on the Modal volume; the official script skips the first CSV row, so 1,064 of 1,065 prompts are scored). 1024px, 1 image per prompt, generation on A10G, judge on T4. Paired bootstrap over prompts (4000 resamples).
+
+| System | DPG score | Delta vs reference (95% CI) | Vendor-reported |
+|---|---|---|---|
+| Klein 4B reference | 85.85 | n/a | 85.3 |
+| Ternary | 85.10 | -0.74 (-1.62, +0.08) | 85.1 |
+| 1-bit | 83.36 | -2.48 (-3.46, -1.51) | 82.2 |
+| NF4 | 85.69 | -0.16 (-0.83, +0.55) | not reported |
+
+1-bit vs ternary: -1.74 (-2.69, -0.75). Ternary and NF4 are indistinguishable from the reference; 1-bit is significantly worse, by far less than on GenEval counting. Single image per prompt, so image-level noise is part of the CI. Per-item scores in `results/round2/dpg/`.
 
 ## Layout
 - `code/` generation (`gen.py`), scoring (`score.py`), diversity (`div.py`), analysis (`analyze.py`, `paired.py`, `paired2.py`), launch scripts (`run_all.sh`, `run_q5.sh`, `run_repl.sh`)

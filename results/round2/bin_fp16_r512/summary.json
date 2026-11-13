@@ -1,0 +1,1 @@
+{"tag": "bin_fp16_r512", "n_images": 2212, "overall": 0.6456846389426177, "single_object": 0.9875, "two_object": 0.7272727272727273, "counting": 0.46875, "colors": 0.8430851063829787, "position": 0.3475, "color_attr": 0.5}

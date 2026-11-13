@@ -1,0 +1,1 @@
+{"tag": "ref_fp16_r512", "imgs": 2028, "sec": 2465.539078950882, "sec_per_img": 1.2157490527371213, "peak_gb": 16.685505536, "dit_gb": 7.751089152, "quant": "none", "hybrid": "", "restored_params": 0}
