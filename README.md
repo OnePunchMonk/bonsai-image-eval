@@ -117,7 +117,7 @@ Per-category gain at scale 3: color attribution +0.21, two objects +0.15, counti
 
 **Environment drift.** The Modal image installs `diffusers` from git HEAD, which drifted during the project (same seed gives different images). GenEval is unaffected within noise: reference 0.826 today vs 0.824 originally; 1-bit 0.644 vs 0.645. The commit was not pinned for the earlier runs.
 
-**Vendor kernels.** Their Gemlite pack (`transformer-gemlite-int1/state_dict.pt`) loads as plain tensors (bit-packed 1-bit weights, per-group scales and zeros), so it is loadable with the public `gemlite` library, but this was not done. The pack computes in fp16; our runs use bf16. An fp16 rerun of the unpacked weights does not explain our lower 1-bit counting score (0.466 vs vendor 0.590): 1-bit overall is 0.646 in fp16 vs 0.645 in bf16, reference 0.821 (fp16) vs 0.824.
+**Vendor kernels.** Their Gemlite pack (`transformer-gemlite-int1/state_dict.pt`) loads as plain tensors (bit-packed 1-bit weights, per-group scales and zeros), so it is loadable with the public `gemlite` library, but this was not done. The pack computes in fp16; our runs use bf16. The Gemlite run above and an fp16 rerun of the unpacked weights do not explain our lower 1-bit counting score (0.466 vs vendor 0.590): 1-bit overall is 0.646 in fp16 vs 0.645 in bf16, reference 0.821 (fp16) vs 0.824.
 
 **DPG-Bench.** The official ELLA scorer (mPLUG judge) was made to run (the judge model's files were fetched from ModelScope's public API and stored on the Modal volume; the official script skips the first CSV row, so 1,064 of 1,065 prompts are scored). 1024px, 1 image per prompt, generation on A10G, judge on T4. Paired bootstrap over prompts (4000 resamples).
 
@@ -129,6 +129,17 @@ Per-category gain at scale 3: color attribution +0.21, two objects +0.15, counti
 | NF4 | 85.69 | -0.16 (-0.83, +0.55) | not reported |
 
 1-bit vs ternary: -1.74 (-2.69, -0.75). Ternary and NF4 are indistinguishable from the reference; 1-bit is significantly worse, by far less than on GenEval counting. Single image per prompt, so image-level noise is part of the CI. Per-item scores in `results/round2/dpg/`.
+
+**Vendor kernels (Gemlite) and Prism's own inference loop.** Ran Prism's published CUDA path (`image-studio` `backend_gpu.diffusion_forward`, packed 1-bit transformer through gemlite, HQQ-gemlite text encoder, fp16 stream) on the full GenEval set (512px, 4 seeds, A10G generation, T4 scoring), plus our unpacked fp16 weights through the same loop.
+
+| System | GenEval overall | Counting | s/img (A10G) | Peak GPU mem |
+|---|---|---|---|---|
+| Our diffusers pipeline, 1-bit unpacked (bf16) | 0.645 | 0.466 | n/a | n/a |
+| Prism loop, unpacked fp16 | 0.641 | 0.497 | 1.20 | 11.4 GB |
+| Prism loop, Gemlite packed | 0.641 | 0.488 | 1.78 (includes first-shape autotune) | 4.8 GB |
+| Vendor-reported | n/a | 0.590 | n/a | n/a |
+
+Paired differences (overall, 95% CI): Gemlite minus unpacked-in-same-loop -0.000 (-0.004, +0.003); Gemlite minus our pipeline -0.004 (-0.022, +0.014); reference minus Gemlite +0.184 (+0.160, +0.209). The kernels and the inference loop reproduce our numbers, so they do not explain the gap to the vendor's counting score (0.488 here vs 0.590 reported); the remaining candidates are the vendor's evaluation protocol (seeds, prompt set, sampling) and noise. Speed figures are indicative only (single A10G, no warm-up control).
 
 ## Layout
 - `code/` generation (`gen.py`), scoring (`score.py`), diversity (`div.py`), analysis (`analyze.py`, `paired.py`, `paired2.py`), launch scripts (`run_all.sh`, `run_q5.sh`, `run_repl.sh`)
