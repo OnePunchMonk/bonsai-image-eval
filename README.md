@@ -136,3 +136,6 @@ The scripts are the exact launchers used and assume a flat working directory con
 
 ## Cost
 Roughly $40 of Modal GPU time in total (estimate from rates x runtime, not read from billing; includes discarded runs).
+
+## License
+MIT for the code and our results (see `LICENSE`). Model weights, GenEval, DPG-Bench and the vendor packs keep their own licenses.
