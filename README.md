@@ -40,6 +40,10 @@ Status: experiments complete; this repo is the reproducibility package for the a
 
 \* Vendor-reported deployed sizes. Unpacked runs are stored at FP16 (7.75 GB); only INT8, NF4 and HQQ sizes are measured. Vendor GenEval: Klein 0.819, ternary 0.723, 1-bit 0.671. Ordinary HQQ 2-bit collapses to noise (0.000, 1 sample).
 
+Consistency note (unresolved): the vendor 1-bit per-category row in the next table averages to 0.682 under the aggregation rule above, not the 0.671 overall. If 0.671 is correct, vendor counting would be about 0.526 rather than 0.590. The 0.590 is unverified against vendor source; treat the vendor counting gap as uncertain until checked.
+
+The two "Prism loop" rows also use Prism's HQQ 4-bit text encoder and VAE (`code/gl.py`), while the diffusers baseline uses the FP16 encoder. Their difference from the baseline therefore mixes loop, encoder and VAE effects.
+
 Per-category (single / two / counting / colors / position / colour attribution):
 | System | Single | Two | Count | Colors | Pos | ColorAttr |
 |---|---|---|---|---|---|---|
@@ -126,7 +130,7 @@ Ref 0.463, NF4 0.471, ternary 0.532, 1-bit 0.549 (1024px: ref 0.464, 1-bit 0.517
 ## Layout
 - `code/` generation (`gen.py`, `gl.py`, `guide.py`), scoring (`score.py`, `dpg_score.py`), diversity (`div.py`), analysis (`paired*.py`, `analyze.py`, `cat_ci.py`, `cfg_interaction.py`, `lesion_analysis.py`, `steps_control.py`, `sign_check.py`), figures (`figs.py`, `fig_fail.py`, `select_fail.py`), `scripts/` the launch scripts actually used.
 - `prompts/` the 553 official GenEval prompts and the DPG-Bench prompt file.
-- `results/runs/<tag>/` per run: `summary.json`, per-image `results.jsonl`, `stats.json`, and `div_per_prompt.json` where run (tags: `ref|bin|tern` system, `_r512|_r1024` resolution; `hyb_*` restore-Klein-into-1-bit and `rev_*` binarise-Klein lesions; `cfg*`, `ag_*`, `steps*` guidance runs; `gl_*` vendor-path runs).
+- `results/runs/<tag>/` per run: `summary.json`, `stats.json`, and `div_per_prompt.json` where run; per-image `results.jsonl` is absent for `bin_hqq4_r512`, `tern_hqq4_r512`, `ref_hqq4_r512`, `ref_r1024` and `bin_r1024`. The headline 512px runs (`ref_r512`, `bin_r512`, `tern_r512`, `ref_nf4_r512`) have no directory here; their aggregates appear only in `results/analysis/table.csv`. Tags: `ref|bin|tern` system, `_r512|_r1024` resolution; `hyb_*` restore-Klein-into-1-bit and `rev_*` binarise-Klein lesions; `cfg*`, `ag_*`, `steps*` guidance runs; `gl_*` vendor-path runs).
 - `results/dpg/` per-item DPG scores. `results/analysis/` aggregated tables and paired-test outputs (`paired.json`, `paired2.json`, `paired_gl.json`, `cfg_interaction.json`, `lesion_analysis.json`, ...).
 - `flagged/` invalid or no-op runs, kept for transparency.
 - `images_sample/` first prompt of each GenEval category x all seeds x each of 9 systems; `images_selected/` failure cases. The full image set stays in the Modal volume `bonsai-out` and is not in the repo.
