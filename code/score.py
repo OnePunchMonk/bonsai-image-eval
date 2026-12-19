@@ -21,6 +21,7 @@ def score(tag: str):
         "--model-path", "/models", "--model-config", "/mmdet/configs/mask2former/mask2former_swin-s-p4-w7-224_lsj_8x2_50e_coco.py"],
         capture_output=True, text=True)
     print(r.stderr[-1500:])
+    if r.returncode != 0: raise RuntimeError(f"geneval evaluate_images.py exited {r.returncode}; refusing to summarise a partial results.jsonl")
     import pandas as pd, numpy as np
     df = pd.read_json(f"/out/{tag}/results.jsonl", orient="records", lines=True)
     cats = {t: float(d["correct"].mean()) for t, d in df.groupby("tag", sort=False)}

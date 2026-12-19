@@ -2,11 +2,12 @@ import json, numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg"); import matplotlib.pyplot as plt, textwrap
 from matplotlib.ticker import NullFormatter
 from PIL import Image
-O = "/Users/aggar/Desktop/bonsai-eval-results/paper/figs/"; R = "/Users/aggar/Desktop/bonsai-eval-results/"
+import os; R = os.environ.get("BONSAI_RESULTS", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")) + "/"; O = os.environ.get("BONSAI_FIGS", R + "paper/figs/").rstrip("/") + "/"; os.makedirs(O, exist_ok=True)  # set BONSAI_RESULTS / BONSAI_FIGS to override
 plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False, "figure.dpi": 200, "savefig.bbox": "tight"})
-t = pd.read_csv("res/table.csv").set_index("tag"); p1 = json.load(open("res/paired.json")); p2 = json.load(open("res/paired2.json"))
+t = pd.read_csv(R + "results/analysis/table.csv").set_index("tag"); T2 = json.load(open(R + "results/analysis/tests_v2.json")); TE, T4, T8, T47 = T2["text_encoder"], T2["text_encoder_pooled4"], T2["text_encoder_pooled8"], T2["text_encoder_seeds4567"]
 C = {"ref": "#222222", "int8": "#0072B2", "nf4": "#009E73", "tern": "#E69F00", "bin": "#D55E00"}
-sizes = {"ref_r512": 7.75, "ref_int8rtn_r512": 3.88, "ref_nf4_r512": 1.94, "tern_r512": 1.21, "bin_r512": 0.93}
+sizes = {"ref_r512": 7.75, "ref_int8rtn_r512": 3.88, "ref_nf4_r512": 2.18,  # 1.94 GB of packed weights + ~0.24 GB bitsandbytes absmax (estimate)
+          "tern_r512": 1.21, "bin_r512": 0.93}
 lab = {"ref_r512": "FP16 reference", "ref_int8rtn_r512": "INT8", "ref_nf4_r512": "NF4", "tern_r512": "Ternary", "bin_r512": "1-bit"}
 col = {"ref_r512": C["ref"], "ref_int8rtn_r512": C["int8"], "ref_nf4_r512": C["nf4"], "tern_r512": C["tern"], "bin_r512": C["bin"]}
 # 1 size-quality curve
@@ -34,11 +35,11 @@ ax.set_xscale("log"); ax.set_xticks([1, 2, 4, 8]); ax.set_xticklabels(["1", "2",
 ax.set_xlabel("Denoiser size (GB, log scale)"); ax.set_ylabel("GenEval category score"); ax.set_ylim(0.25, 1.03)
 fig.savefig(O + "fig_categories.pdf"); plt.close(fig)
 # 3 encoder-effect forest
-rows = [("1-bit, my HQQ, seeds 0-3", p1["encoder_effect_bin"]), ("1-bit, Prism pack, seeds 0-3", p2["prism_encoder_effect_bin_seeds0-3"]),
-        ("1-bit, Prism pack, seeds 4-7", p2["prism_encoder_effect_bin_seeds4-7"]), ("1-bit, Prism pack, pooled", p2["prism_encoder_effect_bin_pooled_8_seeds"]),
-        ("Ternary, my HQQ, seeds 0-3", p1["encoder_effect_tern"]),
-        ("Reference, my HQQ, seeds 0-3", p1["encoder_effect_ref"]), ("Reference, Prism pack, seeds 0-3", p2["prism_encoder_effect_ref_seeds0-3"]),
-        ("Reference, Prism pack, seeds 4-7", p2["prism_encoder_effect_ref_seeds4-7"]), ("Reference, Prism pack, pooled", p2["prism_encoder_effect_ref_pooled_8_seeds"])]
+rows = [("1-bit, my HQQ, seeds 0-3", TE["bin: hqq4 - fp16 encoder"]), ("1-bit, Prism pack, seeds 0-3", T4["bin: Prism encoder - fp16 encoder, seeds 0-3"]),
+        ("1-bit, Prism pack, seeds 4-7", T47["bin: Prism encoder - fp16 encoder, seeds 4-7"]), ("1-bit, Prism pack, pooled", T8["bin: Prism encoder - fp16 encoder, seeds 0-7"]),
+        ("Ternary, my HQQ, seeds 0-3", TE["tern: hqq4 - fp16 encoder"]),
+        ("Reference, my HQQ, seeds 0-3", TE["ref: hqq4 - fp16 encoder"]), ("Reference, Prism pack, seeds 0-3", T4["ref: Prism encoder - fp16 encoder, seeds 0-3"]),
+        ("Reference, Prism pack, seeds 4-7", T47["ref: Prism encoder - fp16 encoder, seeds 4-7"]), ("Reference, Prism pack, pooled", T8["ref: Prism encoder - fp16 encoder, seeds 0-7"])]
 fig, ax = plt.subplots(figsize=(5.4, 3.3))
 for i, (n, d) in enumerate(rows[::-1]):
     c = C["bin"] if n.startswith("1-bit") else (C["tern"] if n.startswith("Tern") else C["ref"])

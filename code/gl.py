@@ -13,7 +13,7 @@ cache = modal.Volume.from_name("bonsai-cache", create_if_missing=True)
 out = modal.Volume.from_name("bonsai-out", create_if_missing=True)
 GL = "prism-ml/bonsai-image-binary-4B-gemlite-1bit"
 
-@app.function(image=img, gpu="A10G", volumes={"/cache": cache, "/out": out}, secrets=[modal.Secret.from_name("huggingface")], timeout=3*3600)
+@app.function(image=img, gpu="A10G", volumes={"/cache": cache, "/out": out}, secrets=[modal.Secret.from_name("huggingface")], timeout=4*3600)
 def run(arm: str, seeds: list, res: int, limit: int, tag: str):
     import torch
     from pathlib import Path
@@ -35,10 +35,13 @@ def run(arm: str, seeds: list, res: int, limit: int, tag: str):
         for s in seeds:
             f = f"{d}/samples/{s:04d}.png"
             if os.path.exists(f): continue
-            dk.diffusion_forward(tr, te, tok, vae, md["prompt"], height=res, width=res, seed=s * 100003 + i, scheduler=None).save(f); n += 1
+            dk.diffusion_forward(tr, te, tok, vae, md["prompt"], height=res, width=res, seed=s * 100003 + i, scheduler=None).save(f"{d}/.tmp_{s:04d}.png"); os.replace(f"{d}/.tmp_{s:04d}.png", f); n += 1  # atomic: a crash never leaves a truncated PNG that resume would skip
+            if n % 100 == 0: out.commit(); cache.commit()  # persist progress and compiled Triton kernels
     dt = time.time() - t0
-    st = dict(tag=tag, arm=arm, imgs=n, sec=dt, sec_per_img=dt / max(n, 1), peak_gb=torch.cuda.max_memory_allocated() / 1e9)
-    json.dump(st, open(f"/out/{tag}/stats.json", "w")); out.commit(); return st
+    n_disk = sum(len(os.listdir(f"/out/{tag}/{d_}/samples")) for d_ in os.listdir(f"/out/{tag}") if os.path.isdir(f"/out/{tag}/{d_}/samples"))
+    st = dict(tag=tag, arm=arm, imgs=n_disk, imgs_generated_this_call=n, sec=dt, sec_per_img=(dt / n if n else None), peak_gb=torch.cuda.max_memory_allocated() / 1e9)
+    if n or not os.path.exists(f"/out/{tag}/stats.json"): json.dump(st, open(f"/out/{tag}/stats.json", "w"))
+    out.commit(); return st
 
 @app.local_entrypoint()
 def main(arm: str = "gemlite", seeds: str = "0,1,2,3", res: int = 512, limit: int = 0, tag: str = ""):

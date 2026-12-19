@@ -48,7 +48,9 @@ def run(mode: str, system: str, vals: list, seeds: list, limit: int, tagbase: st
                 elif mode == "cfg": kw.update(prompt=md["prompt"], num_inference_steps=4, guidance_scale=float(v))
                 else: kw.update(prompt=md["prompt"], num_inference_steps=int(v), guidance_scale=1.0)
                 pipe(**kw).images[0].save(p); n += 1
-        dt = time.time() - t0; st = dict(tag=tag, mode=mode, system=system, val=v, imgs=n, sec_per_img=dt / max(n, 1)); json.dump(st, open(f"/out/{tag}/stats.json", "w")); out.commit(); stats.append(st)
+        dt = time.time() - t0; st = dict(tag=tag, mode=mode, system=system, val=v, imgs_generated_this_call=n, sec_per_img=(dt / n if n else None))
+        if n or not os.path.exists(f"/out/{tag}/stats.json"): json.dump(st, open(f"/out/{tag}/stats.json", "w"))  # a pure resume must not clobber the original timing
+        out.commit(); stats.append(st)
     return stats
 
 @app.local_entrypoint()

@@ -72,10 +72,25 @@
   "counting": 0.81875,
   "position": 0.65
  },
+ "ref_hqq3g64_r512": {
+  "overall": 0.8080455037968336,
+  "counting": 0.79375,
+  "position": 0.5975
+ },
  "ref_hqq2g128_r512": {
   "overall": 0.0,
   "counting": 0.0,
   "position": 0.0
+ },
+ "bin_fp16_r512": {
+  "overall": 0.6456846389426177,
+  "counting": 0.46875,
+  "position": 0.3475
+ },
+ "ref_fp16_r512": {
+  "overall": 0.8206277312128377,
+  "counting": 0.803125,
+  "position": 0.64
  },
  "bin_now_r512": {
   "overall": 0.6441611370800201,
