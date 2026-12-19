@@ -44,5 +44,6 @@ def run(arm: str, seeds: list, res: int, limit: int, tag: str):
     out.commit(); return st
 
 @app.local_entrypoint()
-def main(arm: str = "gemlite", seeds: str = "0,1,2,3", res: int = 512, limit: int = 0, tag: str = ""):
-    print(run.remote(arm, [int(x) for x in seeds.split(",")], res, limit, tag or f"gl_{arm}_r{res}"))
+def main(arm: str = "gemlite", seeds: str = "0,1,2,3", res: int = 512, limit: int = 0, tag: str = "", spawn: bool = False):
+    a = (arm, [int(x) for x in seeds.split(",")], res, limit, tag or f"gl_{arm}_r{res}")
+    print(run.spawn(*a).object_id if spawn else run.remote(*a))

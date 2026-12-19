@@ -128,6 +128,18 @@ The pipeline ignores `guidance_scale` for distilled models; we set `is_distilled
 At scale 3: colour attribution +0.21, two objects +0.15, counting +0.15, colors +0.09, position +0.02. CFG does not close the gap (1-bit+CFG 0.744 at scale 3 vs reference+CFG 0.850 at scale 2; at matched scale 2: 0.735 vs 0.850, -0.115 (-0.141, -0.089); seeds 0-1) and lowers LPIPS diversity (1-bit 0.549 on 4 seeds -> 0.466 at scale 3 on 2 seeds; seed counts differ).
 Autoguidance, v = v_ref + w (v_ref - v_bin): w = 0.5/1/2 differ from Klein by +0.001/+0.006/+0.008 (all CIs include 0); plain 8-step Klein -0.002.
 
+### Conditional-signal probe (velocity norm, A10G, 512px, seed 0, 111 prompts)
+At each of the 4 steps of the distilled trajectory (following the conditional path) we evaluate the same latents with the empty prompt and report the relative signal `||v_cond - v_uncond|| / ||v_cond||`, averaged over a stride-5 sample of GenEval prompts (all 6 categories; `code/velprobe.py`).
+
+| Step | Reference | 1-bit | Ratio 1-bit / ref (95% CI, prompt bootstrap) |
+|---|---|---|---|
+| 0 | 0.775 | 0.607 | 0.781 (0.768, 0.794) |
+| 1 | 0.556 | 0.440 | 0.860 (0.807, 0.916) |
+| 2 | 0.230 | 0.197 | 0.916 (0.858, 0.975) |
+| 3 | 0.105 | 0.082 | 0.799 (0.769, 0.829) |
+
+The 1-bit model's text-conditional signal is about 8-22% smaller than the reference at every step (counting prompts lowest at step 0: 0.735). That is consistent with weaker conditioning, but it is a modest effect measured on one seed and 111 prompts. It does not by itself explain the 0.166 GenEval gap, and we did not test causality (e.g. by rescaling the conditional direction).
+
 ### Lesion study (tensor swaps, 1 sample/prompt)
 Sign agreement between Klein and Bonsai on the 100 binarised tensors is 92.4% on average, unweighted (81-98%; 90.5% parameter-weighted); the 6 other large matmul tensors stay FP16 and are excluded; Bonsai starts from Klein's signs and trains on. Restoring Klein tensors into 1-bit never rescues (every class scores below plain 1-bit; restoring only the non-binarised "other" tensors: 0.039). Reverse (binarise one Klein class with Bonsai's tensors, seed 0): per-parameter damage is about 4x higher in the 5 double-stream blocks overall, 8-12x for the text-stream classes but not for image-stream MLP (text-stream MLP -0.47 from 11% of the parameters), but several swaps cost more than the entire 1-bit gap, which points to incompatible mixing of co-trained weights, not clean sensitivity. No per-category localisation.
 

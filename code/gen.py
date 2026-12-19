@@ -167,6 +167,7 @@ def gen(system: str, te: str, seeds: list, res: int, limit: int, tag: str, quant
     return stats
 
 @app.local_entrypoint()
-def main(system: str = "ref", te: str = "own", seeds: str = "0,1,2,3", res: int = 512, limit: int = 0, tag: str = "", quant: str = "none", bench: str = "geneval", hybrid: str = "", hybrid_from: str = "ref", dtype: str = "bf16", noise: str = "cuda"):
+def main(system: str = "ref", te: str = "own", seeds: str = "0,1,2,3", res: int = 512, limit: int = 0, tag: str = "", quant: str = "none", bench: str = "geneval", hybrid: str = "", hybrid_from: str = "ref", dtype: str = "bf16", noise: str = "cuda", spawn: bool = False):
     tag = tag or f"{system}{'_' + quant if quant != 'none' else ''}_r{res}"
-    print(gen.remote(system, te, [int(x) for x in seeds.split(",")], res, limit, tag, quant, bench, hybrid, hybrid_from, dtype, noise))
+    a = (system, te, [int(x) for x in seeds.split(",")], res, limit, tag, quant, bench, hybrid, hybrid_from, dtype, noise)
+    print(gen.spawn(*a).object_id if spawn else gen.remote(*a))  # --spawn: server-side call id, client may exit (use with modal run --detach)
