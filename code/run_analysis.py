@@ -176,7 +176,7 @@ def main():
             cl[o] = dict(n_prompts=int(m.sum()), ref=float(D["ref_r512"][m].mean()), other=float(D[o][m].mean()), diff=float(df_.mean()), lo=float(np.percentile(bs, 2.5)), hi=float(np.percentile(bs, 97.5)))
     json.dump(cl, open(os.path.join(OUT, "cond_lpips_v2.json"), "w"), indent=1)
     print("\n[conditional LPIPS]"); print(json.dumps(cl, indent=1))
-    # per-category view of the vendor-1024 check (single seed, descriptive)
+    # per-category view of the vendor-1024 check (seed 0, then pooled seeds 0-1; descriptive)
     v1024 = {}
     for t in ["gl_gemlite_r1024", "gl_gemlite_r512", "bin_prism_vcpu_r1024", "bin_r1024", "ref_r1024"]:
         if t in have: v1024[t] = system(t, [0])
