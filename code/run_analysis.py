@@ -1,5 +1,5 @@
 """Single analysis entry point. Reads results/runs/<tag>/results.jsonl (+ div_per_prompt.json, stats.json) and writes
-results/analysis/{table.csv, tests_v2.json, category_gaps_v2.json, cond_lpips_v2.json, vendor_1024_categories.json, counting_resolution_v2.json}. Run from repo root:  python3 code/run_analysis.py
+results/analysis/{table.csv, tests_v2.json, category_gaps_v2.json, cond_lpips_v2.json, vendor_1024_categories.json, vendor_1024_categories_seeds01.json, counting_resolution_v2.json}. Run from repo root:  python3 code/run_analysis.py
 
 Conventions (fixes vs the older analyze.py / paired*.py):
  - unit = prompt, aligned on the integer prompt id parsed from the image path (never positional);
@@ -145,6 +145,7 @@ def main():
     add("vendor_1024_seed0", "ref_r1024 - gl_gemlite_r1024", [("ref_r1024", 1), ("gl_gemlite_r1024", -1)], seeds=S0)
     # F9: vendor path at 1024px, seeds 0 and 1 (gl_* and bin_prism_vcpu share initial noise per seed)
     S01 = [0, 1]
+    add("vendor_1024_seeds01", "gl_gemlite_r1024 - gl_gemlite_r512 (resolution effect, vendor path)", [("gl_gemlite_r1024", 1), ("gl_gemlite_r512", -1)], seeds=S01)
     add("vendor_1024_seeds01", "gl_gemlite_r1024 - bin_prism_vcpu_r1024 (encoder-matched, noise-paired)", [("gl_gemlite_r1024", 1), ("bin_prism_vcpu_r1024", -1)], seeds=S01)
     add("vendor_1024_seeds01", "gl_gemlite_r1024 - bin_r1024 (FP16 encoder, unpaired noise)", [("gl_gemlite_r1024", 1), ("bin_r1024", -1)], seeds=S01)
     add("vendor_1024_seeds01", "bin_prism_vcpu_r1024 - bin_r1024 (4-bit Prism encoder cost, 1024px)", [("bin_prism_vcpu_r1024", 1), ("bin_r1024", -1)], seeds=S01)
@@ -186,7 +187,7 @@ def main():
     print("\n[vendor 1024 by category, seed 0]"); print(pd.DataFrame(v1024).T.to_string(float_format=lambda x: f"{x:.3f}"))
     # counting-only resolution contrasts (80 prompts; descriptive, no Holm)
     cr = {}
-    for name, a_, b_, sd in [("gl_gemlite 1024-512, seed 0", "gl_gemlite_r1024", "gl_gemlite_r512", [0]), ("bin (FP16 enc) 1024-512, seeds 0,1", "bin_r1024", "bin_r512", [0, 1]), ("ref 1024-512, seeds 0,1", "ref_r1024", "ref_r512", [0, 1])]:
+    for name, a_, b_, sd in [("gl_gemlite 1024-512, seed 0", "gl_gemlite_r1024", "gl_gemlite_r512", [0]), ("gl_gemlite 1024-512, seeds 0,1", "gl_gemlite_r1024", "gl_gemlite_r512", [0, 1]), ("bin (FP16 enc) 1024-512, seeds 0,1", "bin_r1024", "bin_r512", [0, 1]), ("ref 1024-512, seeds 0,1", "ref_r1024", "ref_r512", [0, 1])]:
         if not need(a_, b_): continue
         pa, ca = per_prompt(a_, sd); pb, _ = per_prompt(b_, sd); ids = pa.index.intersection(pb.index); m = (ca.loc[ids] == "counting").to_numpy()
         d_ = (pa.loc[ids] - pb.loc[ids]).to_numpy()[m]; rng = np.random.default_rng(zlib.crc32(("count/" + name).encode())); bs = np.array([rng.choice(d_, len(d_)).mean() for _ in range(B)])
