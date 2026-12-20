@@ -30,5 +30,5 @@ def score(tag: str):
     return res
 
 @app.local_entrypoint()
-def main(tag: str):
-    print(score.remote(tag))
+def main(tag: str, spawn: bool = False):
+    print(score.spawn(tag).object_id if spawn else score.remote(tag))  # --spawn survives a dropped client connection (use with modal run --detach)

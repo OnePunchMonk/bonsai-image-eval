@@ -143,6 +143,13 @@ def main():
     add("vendor_1024_seed0", "gl_gemlite_r1024 - bin_prism_vcpu_r1024 (encoder-matched, noise-paired)", [("gl_gemlite_r1024", 1), ("bin_prism_vcpu_r1024", -1)], seeds=S0)
     add("vendor_1024_seed0", "gl_gemlite_r1024 - bin_r1024 (FP16 encoder, unpaired noise)", [("gl_gemlite_r1024", 1), ("bin_r1024", -1)], seeds=S0)
     add("vendor_1024_seed0", "ref_r1024 - gl_gemlite_r1024", [("ref_r1024", 1), ("gl_gemlite_r1024", -1)], seeds=S0)
+    # F9: vendor path at 1024px, seeds 0 and 1 (gl_* and bin_prism_vcpu share initial noise per seed)
+    S01 = [0, 1]
+    add("vendor_1024_seeds01", "gl_gemlite_r1024 - bin_prism_vcpu_r1024 (encoder-matched, noise-paired)", [("gl_gemlite_r1024", 1), ("bin_prism_vcpu_r1024", -1)], seeds=S01)
+    add("vendor_1024_seeds01", "gl_gemlite_r1024 - bin_r1024 (FP16 encoder, unpaired noise)", [("gl_gemlite_r1024", 1), ("bin_r1024", -1)], seeds=S01)
+    add("vendor_1024_seeds01", "bin_prism_vcpu_r1024 - bin_r1024 (4-bit Prism encoder cost, 1024px)", [("bin_prism_vcpu_r1024", 1), ("bin_r1024", -1)], seeds=S01)
+    add("vendor_1024_seeds01", "ref_r1024 - gl_gemlite_r1024", [("ref_r1024", 1), ("gl_gemlite_r1024", -1)], seeds=S01)
+    add("vendor_1024_seeds01", "ref_r1024 - bin_r1024", [("ref_r1024", 1), ("bin_r1024", -1)], seeds=S01)
     for fname in fam: holm(fam[fname])
     json.dump(fam, open(os.path.join(OUT, "tests_v2.json"), "w"), indent=1)
     for fname, d in fam.items():
@@ -173,6 +180,9 @@ def main():
     for t in ["gl_gemlite_r1024", "gl_gemlite_r512", "bin_prism_vcpu_r1024", "bin_r1024", "ref_r1024"]:
         if t in have: v1024[t] = system(t, [0])
     json.dump(v1024, open(os.path.join(OUT, "vendor_1024_categories.json"), "w"), indent=1)
+    v1024b = {t: system(t, [0, 1]) for t in ["gl_gemlite_r1024", "bin_prism_vcpu_r1024", "bin_r1024", "ref_r1024"] if t in have}
+    json.dump(v1024b, open(os.path.join(OUT, "vendor_1024_categories_seeds01.json"), "w"), indent=1)
+    print("\n[vendor 1024 by category, seeds 0,1]"); print(pd.DataFrame(v1024b).T.to_string(float_format=lambda x: f"{x:.3f}"))
     print("\n[vendor 1024 by category, seed 0]"); print(pd.DataFrame(v1024).T.to_string(float_format=lambda x: f"{x:.3f}"))
     # counting-only resolution contrasts (80 prompts; descriptive, no Holm)
     cr = {}

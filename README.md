@@ -9,7 +9,7 @@ Status: experiments complete; this repo is the reproducibility package for the a
 |---|---|---|
 | 1 | Ternary loses about 0.08 GenEval, 1-bit about 0.18 (paired CIs exclude zero). The loss is compositional: counting, position and two-object collapse; single object barely moves and colours move less (1-bit colors -0.051). | Firm |
 | 2 | On DPG-Bench the loss is much smaller: ternary and NF4 are indistinguishable from the reference, 1-bit is -2.5 points. | Firm (1 image/prompt) |
-| 3 | Prism's own CUDA path (packed Gemlite 1-bit, their loop, Prism's 4-bit text encoder) scores 0.641 vs our 0.645 at 512px, but that headline compares different text encoders. Against our pipeline with the same 4-bit encoder (0.628) the vendor loop is +0.013 (-0.006, +0.033), not distinguishable from zero; the Gemlite kernel changes nothing (-0.000). Our lower counting score (0.49 vs vendor 0.590) is not a kernel, loop or precision effect. Resolution is the leading explanation: on the vendor path at 1024px (seed 0 only) counting is 0.588 and overall 0.663 (vendor 0.590 and 0.671), but the single-seed resolution effect is not significant on the vendor path (counting +0.113 (-0.013, +0.238); `results/analysis/counting_resolution_v2.json`); it is significant on our pipeline (+0.156 (+0.056, +0.256), seeds 0-1). We do not know which resolution the vendor used. | Firm that kernels are not the cause; resolution plausible, not confirmed |
+| 3 | Prism's own CUDA path (packed Gemlite 1-bit, their loop, Prism's 4-bit text encoder) scores 0.641 vs our 0.645 at 512px, but that headline compares different text encoders. Against our pipeline with the same 4-bit encoder (0.628) the vendor loop is +0.013 (-0.006, +0.033), not distinguishable from zero; the Gemlite kernel changes nothing (-0.000). Our lower counting score (0.49 vs vendor 0.590) is not a kernel, loop or precision effect. Resolution is the leading explanation: on the vendor path at 1024px (seeds 0-1) counting is 0.644 and overall 0.678 (vendor 0.590 and 0.671); seed 0 alone gave 0.588 / 0.663 but seed 1 gave 0.700 / 0.693, so the single-seed counting match was partly seed noise, and the pooled counting sits above the vendor's 0.590; the single-seed (seed 0) resolution effect is not significant on the vendor path (counting +0.113 (-0.013, +0.238); `results/analysis/counting_resolution_v2.json`); it is significant on our pipeline (+0.156 (+0.056, +0.256), seeds 0-1). We do not know which resolution the vendor used. | Firm that kernels are not the cause; resolution plausible, not confirmed |
 | 4 | A 4-bit text encoder costs the 1-bit denoiser about 0.018 GenEval and the full-precision and ternary denoisers nothing detectable (replicated on Prism's own pack and a second seed set). | Moderate |
 | 5 | True CFG on the guidance-distilled 1-bit model recovers about +0.09 GenEval (survives a compute-matched 8-step control), helps counting and colour attribution but not position, and does not close the gap. | Moderate |
 | 6 | Autoguidance with the 1-bit model as weak model gives no benefit. | Moderate (null) |
@@ -64,8 +64,8 @@ Prism's published CUDA path (`image-studio` `backend_gpu.diffusion_forward`: pac
 
 Paired (overall; all from `code/run_analysis.py`): Gemlite minus unpacked-in-same-loop -0.000 (-0.004, +0.003); Gemlite minus our pipeline with the SAME 4-bit encoder (`bin_prism`) +0.013 (-0.006, +0.033); Gemlite minus our pipeline with the FP16 encoder (`bin_r512`; encoder-confounded) -0.004 (-0.021, +0.014); 4-bit Prism encoder effect on our pipeline -0.017 (-0.030, -0.004). **Seeds are not paired across the Prism loop and diffusers** (CPU vs CUDA generators: same-seed per-image agreement 0.767 vs 0.763 for shuffled seeds), so the cross-loop CIs are effectively unpaired and wide; `gen.py --noise vendor_cpu` now generates the same initial noise as Prism's loop for a truly paired rerun (not yet run at 512px; the 1024px check below used it). reference minus Gemlite +0.184 (+0.159, +0.209). Speed is indicative only (single A10G, no warm-up control). Also fp16 vs bf16, same environment: 1-bit +0.002 (-0.014, +0.018), reference -0.005 (-0.013, +0.002).
 
-### Vendor path at 1024px (seed 0 only, 553 prompts, A10G)
-Run to test whether the vendor's reported numbers match 1024px. `gl_gemlite_r1024` = Prism's loop, packed Gemlite 1-bit, Prism 4-bit encoder. `bin_prism_vcpu_r1024` = our diffusers pipeline, same encoder, and the same initial noise as the vendor loop (`gen.py --noise vendor_cpu`; per-image correctness agrees on 93.5% of images, so the pairing works). Smoke check at 512px: same-seed pixel difference 7-26 vs 48-63 for different seeds.
+### Vendor path at 1024px (seeds 0 and 1, 553 prompts each, A10G; seed 1 added after the seed-0 table below)
+Run to test whether the vendor's reported numbers match 1024px (the first table and paired line below are seed 0 only; the pooled seeds 0-1 table follows them). `gl_gemlite_r1024` = Prism's loop, packed Gemlite 1-bit, Prism 4-bit encoder. `bin_prism_vcpu_r1024` = our diffusers pipeline, same encoder, and the same initial noise as the vendor loop (`gen.py --noise vendor_cpu`; per-image correctness agrees on 93.5% of images, so the pairing works). Smoke check at 512px: same-seed pixel difference 7-26 vs 48-63 for different seeds.
 
 | System (seed 0) | Overall | Counting | Position | Colour attr. | Two obj. | Colors | Single |
 |---|---|---|---|---|---|---|---|
@@ -76,7 +76,20 @@ Run to test whether the vendor's reported numbers match 1024px. `gl_gemlite_r102
 | Our pipeline, FP16 encoder, 1024px (`bin_r1024`) | 0.692 | 0.625 | 0.390 | 0.630 | 0.717 | 0.787 | 1.000 |
 | Reference, 1024px | 0.829 | 0.875 | 0.640 | 0.670 | 0.909 | 0.894 | 0.988 |
 
-Paired (overall): Gemlite 1024px minus noise-paired diffusers arm -0.015 (-0.036, +0.006); vs 512px on the vendor path +0.011 (-0.030, +0.052); reference minus Gemlite 1024px +0.166 (+0.124, +0.207). Counting has 80 prompts, so one-seed counting numbers carry about +/-0.1. Gemlite speed on A10G at 1024px: 5.9 s/img including autotune, 6.7 GB peak. Conclusion: at 1024px counting is about 0.59-0.65 in every 1-bit arm and the vendor's 0.590 is within noise of that; overall is not distinguishable from the vendor's 0.671. The 1-bit gap to the reference remains large (-0.166).
+Paired (overall): Gemlite 1024px minus noise-paired diffusers arm -0.015 (-0.036, +0.006); vs 512px on the vendor path +0.011 (-0.030, +0.052); reference minus Gemlite 1024px +0.166 (+0.124, +0.207). Counting has 80 prompts, so one-seed counting numbers carry about +/-0.1. Gemlite speed on A10G at 1024px: 5.9 s/img including autotune, 6.7 GB peak.
+
+**Seeds 0 and 1 pooled** (1106 images per arm; per-seed overall/counting for the Gemlite arm: seed 0 0.663 / 0.588, seed 1 0.693 / 0.700):
+
+| System (seeds 0-1) | Overall | Counting | Position | Colour attr. | Two obj. | Colors | Single |
+|---|---|---|---|---|---|---|---|
+| Vendor-reported 1-bit | 0.671 | 0.590 | 0.420 | 0.520 | 0.720 | 0.850 | 0.990 |
+| Prism loop, Gemlite, 1024px | 0.678 | 0.644 | 0.375 | 0.495 | 0.747 | 0.819 | 0.988 |
+| Our pipeline, same encoder and noise, 1024px | 0.684 | 0.688 | 0.360 | 0.505 | 0.753 | 0.814 | 0.988 |
+| Our pipeline, FP16 encoder, 1024px (`bin_r1024`) | 0.706 | 0.637 | 0.430 | 0.580 | 0.778 | 0.809 | 1.000 |
+| Reference, 1024px | 0.833 | 0.875 | 0.670 | 0.645 | 0.919 | 0.894 | 0.994 |
+
+Paired overall (seeds 0-1, `vendor_1024_seeds01` family, Holm within family): Gemlite minus noise-paired diffusers arm -0.006 (-0.020, +0.007); Gemlite minus FP16-encoder diffusers `bin_r1024` -0.028 (-0.055, -0.000), p_holm 0.151; 4-bit Prism encoder cost at 1024px -0.021 (-0.048, +0.007); reference minus Gemlite +0.155 (+0.125, +0.186), p_holm 0.002; reference minus `bin_r1024` +0.127 (+0.099, +0.154).
+Conclusion: at 1024px, overall for the vendor path (0.678) is not distinguishable from the vendor's 0.671, and the vendor path and our noise-paired pipeline agree. Counting differs by seed (0.588 vs 0.700 on the same arm), so 80 prompts per seed is too noisy for any single-seed counting claim; the pooled 0.644 is above the vendor's 0.590 but we have no seed spread for the vendor number. Resolution remains a plausible but unproven explanation of the vendor/our gap; we do not know the vendor's evaluation resolution. The 1-bit gap to the reference remains large (-0.155).
 
 ### DPG-Bench (1024px, 1 image per prompt)
 | System | DPG score | Delta vs reference (95% CI) | Vendor-reported |
@@ -179,7 +192,7 @@ Ref 0.463, NF4 0.471, ternary 0.532, 1-bit 0.549 (1024px: ref 0.464, 1-bit 0.517
 The scripts are the exact launchers used and assume a flat working directory containing the `code/*.py` files plus `evaluation_metadata.jsonl` (= `prompts/geneval_553_prompts.jsonl`) and `dpg_prompts.jsonl`, a Modal account, and a `huggingface` Modal secret. Generation: `modal run gen.py --system ref|bin|tern --seeds 0,1,2,3 --res 512 --tag T`; scoring: `modal run score.py --tag T`; vendor path: `modal run gl.py --arm gemlite|unpacked`. `python3 code/run_analysis.py` and `python3 code/dpg_paired.py` run from the repo root directly on `results/runs/` and `results/dpg/` (CPU only, seconds). The older `paired*.py`/`analyze.py` expect flattened `res/<tag>_results.jsonl`. Pin `diffusers` to reproduce images exactly; scores are stable to drift within noise.
 
 ## Cost
-Roughly $44 of Modal GPU time in total (about $4 of it for the 1024px vendor-path check and smoke tests) (estimate from rates x runtime, not read from billing; includes discarded runs).
+Roughly $44 of Modal GPU time in total (about $7 of it for the 1024px vendor-path check (seeds 0-1), the velocity probe and smoke tests) (estimate from rates x runtime, not read from billing; includes discarded runs).
 
 ## License
 MIT for the code and our results (see `LICENSE`). Model weights, GenEval, DPG-Bench and the vendor packs keep their own licenses.
