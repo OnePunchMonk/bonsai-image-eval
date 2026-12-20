@@ -1,3 +1,4 @@
+# Original paired tests; run_analysis.py reproduces them from results/runs/ with per-test RNGs and Holm correction. Expects res/<tag>_results.jsonl.
 """Paired bootstrap tests (local, free). Unit = prompt; per-category mean then mean over categories, as GenEval overall.
 Q5 interaction: (bin_hqq4 - bin) - (ref_hqq4 - ref).  Q3: (bin1024 - ref1024) - (bin512 - ref512), 512 restricted to seeds 0,1 to match 1024.
 Conditional diversity: LPIPS on prompts where ALL samples of BOTH ref and bin are correct."""

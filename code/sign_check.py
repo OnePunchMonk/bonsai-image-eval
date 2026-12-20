@@ -28,11 +28,13 @@ def run():
 
 @app.local_entrypoint()
 def main():
-    r = run.remote(); json.dump(r, open("lesion/sign_check.json", "w"), indent=1)
-    mm = {k: v for k, v in r.items() if v["kind"] == "matmul"}; sm = {k: v for k, v in r.items() if v["kind"] == "small"}
+    r = run.remote(); json.dump(r, open(__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "results", "analysis", "sign_check.json"), "w"), indent=1)
+    mm = {k: v for k, v in r.items() if v["kind"] == "matmul" and v["binary_in_groups"]}  # only tensors that really are binarised; the other >1M-param matmuls (modulation/embedders/norm_out) stay FP16
+    sm = {k: v for k, v in r.items() if v["kind"] == "small"}
     import statistics as st
     print("matmul tensors:", len(mm), "| binary-in-groups:", sum(v["binary_in_groups"] for v in mm.values()), "| identical to ref:", sum(v["identical"] for v in mm.values()))
-    ag = [v["sign_agree"] for v in mm.values()]; print("sign agreement mean/min/max: %.4f %.4f %.4f" % (st.mean(ag), min(ag), max(ag)))
+    ag = [v["sign_agree"] for v in mm.values()]; print("sign agreement (binarised tensors) unweighted mean/min/max: %.4f %.4f %.4f" % (st.mean(ag), min(ag), max(ag)))
+    print("sign agreement parameter-weighted: %.4f" % (sum(v["sign_agree"] * v["n"] for v in mm.values()) / sum(v["n"] for v in mm.values())))
     print("scale/mean|ref| ratio mean: %.3f" % st.mean(v["scale_vs_meanabs_ratio"] for v in mm.values()), "| corr mean: %.3f" % st.mean(v["corr"] for v in mm.values()))
     print("small tensors:", len(sm), "| identical to ref:", sum(v["identical"] for v in sm.values()), "| max abs diff:", max(v["maxabs"] for v in sm.values()))
     bad = [(k, round(v["sign_agree"], 3)) for k, v in mm.items() if not v["identical"]][:0]

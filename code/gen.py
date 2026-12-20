@@ -1,5 +1,5 @@
 """Generate GenEval images for Klein 4B variants on Modal (stock diffusers, unpacked FP16 path).
-Usage: modal run gen.py --system ref|bin|tern [--te fp|...] --seeds 0,1,2,3 --res 512 --limit N
+Usage: modal run gen.py --system ref|bin|tern [--te own|hqq4|prism_hqq] [--quant none|int8rtn|nf4|hqq<bits>g<group>] [--noise cuda|vendor_cpu] --seeds 0,1,2,3 --res 512 --limit N
 Output layout (GenEval): /out/<tag>/<idx:05d>/metadata.jsonl + samples/<seed:04d>.png
 """
 import modal, json, time, os
@@ -20,9 +20,36 @@ out = modal.Volume.from_name("bonsai-out", create_if_missing=True)
 
 @app.function(image=img, gpu="A10G", volumes={"/cache": cache, "/out": out},
               secrets=[modal.Secret.from_name("huggingface")], timeout=3*3600)
-def gen(system: str, te: str, seeds: list, res: int, limit: int, tag: str, quant: str = "none", bench: str = "geneval", hybrid: str = "", hybrid_from: str = "ref", dtype: str = "bf16"):
+def gen(system: str, te: str, seeds: list, res: int, limit: int, tag: str, quant: str = "none", bench: str = "geneval", hybrid: str = "", hybrid_from: str = "ref", dtype: str = "bf16", noise: str = "cuda"):
     import torch
     DT = torch.float16 if dtype == "fp16" else torch.bfloat16
+    import re as _re0
+    if system not in REPOS: raise ValueError(f"unknown --system {system!r}; expected one of {sorted(REPOS)}")
+    if te not in ("own", "hqq4", "prism_hqq"): raise ValueError(f"unknown --te {te!r}; expected own|hqq4|prism_hqq (swapping the encoder by repo is a no-op: the repos ship the same FP encoder)")
+    if not (quant in ("none", "int8rtn", "nf4") or _re0.fullmatch(r"hqq[1-4]g(16|32|64|128|256)", quant)): raise ValueError(f"unknown --quant {quant!r}; expected none|int8rtn|nf4|hqq<bits>g<group>")
+    if dtype not in ("bf16", "fp16"): raise ValueError(f"unknown --dtype {dtype!r}")
+    if noise not in ("cuda", "vendor_cpu"): raise ValueError(f"unknown --noise {noise!r}")
+    if hybrid_from not in REPOS: raise ValueError(f"unknown --hybrid_from {hybrid_from!r}")
+    if hybrid and not set(hybrid.split("+")) <= {"dbl_img_attn", "dbl_txt_attn", "dbl_img_mlp", "dbl_txt_mlp", "sgl_in", "sgl_out", "sgl_early", "sgl_late", "all_dbl", "all_sgl", "img_stream", "txt_stream", "other"}: raise ValueError(f"unknown --hybrid class in {hybrid!r}")
+    if bench == "dpg" and noise != "cuda": raise ValueError("--noise vendor_cpu is only implemented for --bench geneval")
+    if bench not in ("geneval", "dpg"): raise ValueError(f"unknown --bench {bench!r}")
+
+    def _quant_meta_bytes(model):
+        """Bytes of quantiser side-information that parameters()/buffers() do not see: HQQ scale/zero, bitsandbytes absmax/code (+ nested state)."""
+        tot = 0
+        def tb(t): return t.numel() * t.element_size() if hasattr(t, "numel") else 0
+        for m in model.modules():
+            meta = getattr(m, "meta", None)
+            def _walk(o):  # HQQ meta: scale/zero tensors plus, with quant_zero/quant_scale, nested meta_zero/meta_scale dicts
+                if torch.is_tensor(o): return tb(o)
+                if isinstance(o, dict): return sum(_walk(v) for v in o.values())
+                return 0
+            if isinstance(meta, dict): tot += _walk(meta)
+            w = getattr(m, "weight", None); qs = getattr(w, "quant_state", None)
+            while qs is not None:
+                tot += tb(getattr(qs, "absmax", None)) + tb(getattr(qs, "code", None)) + tb(getattr(qs, "offset", None))
+                qs = getattr(qs, "state2", None)
+        return tot
     from diffusers import Flux2KleinPipeline
     kw = {}
     if quant != "none":
@@ -34,10 +61,10 @@ def gen(system: str, te: str, seeds: list, res: int, limit: int, tag: str, quant
                     super().__init__()
                     w = lin.weight.data.float(); sc = w.abs().amax(1, keepdim=True).clamp(min=1e-8) / 127
                     self.register_buffer("wq", torch.round(w / sc).clamp(-127, 127).to(torch.int8))
-                    self.register_buffer("sc", sc.to(torch.bfloat16)); self.bias = lin.bias
+                    self.register_buffer("sc", sc.to(DT)); self.bias = lin.bias
                 def forward(self, x):
                     return F.linear(x, self.wq.to(x.dtype) * self.sc, self.bias)
-            tr = Flux2Transformer2DModel.from_pretrained(REPOS[system], subfolder="transformer", torch_dtype=torch.bfloat16)
+            tr = Flux2Transformer2DModel.from_pretrained(REPOS[system], subfolder="transformer", torch_dtype=DT)
             def swap(m):
                 for n, c in m.named_children():
                     if isinstance(c, nn.Linear): setattr(m, n, W8Linear(c))
@@ -48,18 +75,19 @@ def gen(system: str, te: str, seeds: list, res: int, limit: int, tag: str, quant
             from hqq.core.quantize import HQQLinear, BaseQuantizeConfig
             nb, gs = [int(x) for x in _re.match(r"hqq(\d)g(\d+)", quant).groups()]
             qcfg = BaseQuantizeConfig(nbits=nb, group_size=gs)
-            tr = Flux2Transformer2DModel.from_pretrained(REPOS[system], subfolder="transformer", torch_dtype=torch.bfloat16)
+            tr = Flux2Transformer2DModel.from_pretrained(REPOS[system], subfolder="transformer", torch_dtype=DT)
             def swapq(m):
                 for n_, c in m.named_children():
-                    if isinstance(c, nn.Linear): setattr(m, n_, HQQLinear(c, qcfg, compute_dtype=torch.bfloat16, device="cuda"))
+                    if isinstance(c, nn.Linear): setattr(m, n_, HQQLinear(c, qcfg, compute_dtype=DT, device="cuda"))
                     else: swapq(c)
             swapq(tr.transformer_blocks); swapq(tr.single_transformer_blocks); torch.cuda.empty_cache(); kw["transformer"] = tr
-        else:
+        elif quant == "nf4":
             from diffusers import BitsAndBytesConfig
-            qc = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=torch.bfloat16)
-            kw["transformer"] = Flux2Transformer2DModel.from_pretrained(REPOS[system], subfolder="transformer", quantization_config=qc, torch_dtype=torch.bfloat16)
+            qc = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=DT)
+            kw["transformer"] = Flux2Transformer2DModel.from_pretrained(REPOS[system], subfolder="transformer", quantization_config=qc, torch_dtype=DT)
     pipe = Flux2KleinPipeline.from_pretrained(REPOS[system], torch_dtype=DT, **kw)
     tbytes = sum(p.numel() * p.element_size() for p in list(pipe.transformer.parameters()) + list(pipe.transformer.buffers()))
+    tmeta = _quant_meta_bytes(pipe.transformer)  # NOTE: dit_gb alone under-counts quantised models by this much; use dit_gb_total
     if hybrid:  # lesion study: restore FP16 Klein tensors of the given classes into the (1-bit) checkpoint
         import re
         from safetensors import safe_open
@@ -89,7 +117,7 @@ def gen(system: str, te: str, seeds: list, res: int, limit: int, tag: str, quant
         te_m = pipe.text_encoder
         def swap(m):
             for n, c in m.named_children():
-                if isinstance(c, nn.Linear): setattr(m, n, HQQLinear(c, qcfg, compute_dtype=torch.bfloat16, device="cuda"))
+                if isinstance(c, nn.Linear): setattr(m, n, HQQLinear(c, qcfg, compute_dtype=DT, device="cuda"))
                 else: swap(c)
         swap(te_m.model.layers); torch.cuda.empty_cache()
     if te == "prism_hqq":  # Prism's shipped HQQ int4 Qwen3 pack (gemlite repo), loaded with the hqq library
@@ -97,7 +125,7 @@ def gen(system: str, te: str, seeds: list, res: int, limit: int, tag: str, quant
         from hqq.models.hf.base import AutoHQQHFModel
         p = snapshot_download("prism-ml/bonsai-image-binary-4B-gemlite-1bit", allow_patterns=["text_encoder-hqq-4bit/*"])
         old = pipe.text_encoder; pipe.text_encoder = None; del old; torch.cuda.empty_cache()
-        pipe.text_encoder = AutoHQQHFModel.from_quantized(p + "/text_encoder-hqq-4bit", compute_dtype=torch.bfloat16, device="cuda")
+        pipe.text_encoder = AutoHQQHFModel.from_quantized(p + "/text_encoder-hqq-4bit", compute_dtype=DT, device="cuda")
     cache.commit()
     torch.cuda.reset_peak_memory_stats()
     t0 = time.time(); n = 0
@@ -107,10 +135,13 @@ def gen(system: str, te: str, seeds: list, res: int, limit: int, tag: str, quant
             p = f"/out/{tag}/{md['item_id']}.png"
             if os.path.exists(p): continue
             g = torch.Generator("cuda").manual_seed(i)
-            pipe(prompt=md["prompt"], height=res, width=res, num_inference_steps=4, guidance_scale=1.0, generator=g).images[0].save(p); n += 1
+            tmp = f"/out/{tag}/.tmp_{md['item_id']}.png"; pipe(prompt=md["prompt"], height=res, width=res, num_inference_steps=4, guidance_scale=1.0, generator=g).images[0].save(tmp); os.replace(tmp, p); n += 1
+            if n % 100 == 0: out.commit()
         dt = time.time() - t0
-        stats = dict(tag=tag, imgs=n, sec=dt, sec_per_img=dt / max(n, 1), peak_gb=torch.cuda.max_memory_allocated() / 1e9, dit_gb=tbytes / 1e9, quant=quant)
-        json.dump(stats, open(f"/out/{tag}/stats.json", "w")); out.commit(); return stats
+        stats = dict(tag=tag, imgs=len([f for f in os.listdir(f"/out/{tag}") if f.endswith(".png")]), imgs_generated_this_call=n, sec=dt, sec_per_img=(dt / n if n else None), peak_gb=torch.cuda.max_memory_allocated() / 1e9, dit_gb=tbytes / 1e9, quant_meta_gb=tmeta / 1e9, dit_gb_total=(tbytes + tmeta) / 1e9, quant=quant)
+        sp = f"/out/{tag}/stats.json"
+        if n or not os.path.exists(sp): json.dump(stats, open(sp, "w"))  # a pure-resume call (n == 0) must not clobber the original timing stats
+        out.commit(); return stats
     prompts = [json.loads(l) for l in open("/meta.jsonl")][: limit or None]
     for i, md in enumerate(prompts):
         d = f"/out/{tag}/{i:05d}"; os.makedirs(d + "/samples", exist_ok=True)
@@ -118,15 +149,25 @@ def gen(system: str, te: str, seeds: list, res: int, limit: int, tag: str, quant
         for s in seeds:
             p = f"{d}/samples/{s:04d}.png"
             if os.path.exists(p): continue
-            g = torch.Generator("cuda").manual_seed(s * 100003 + i)
-            im = pipe(prompt=md["prompt"], height=res, width=res, num_inference_steps=4, guidance_scale=1.0, generator=g).images[0]
-            im.save(p); n += 1
+            if noise == "vendor_cpu":  # same initial noise as Prism's image-studio loop (CPU generator, fp32, (1,128,res/16,res/16)) -> per-image pairing with gl.py runs
+                lat = torch.randn((1, 128, res // 16, res // 16), generator=torch.Generator("cpu").manual_seed(s * 100003 + i), dtype=torch.float32)
+                im = pipe(prompt=md["prompt"], height=res, width=res, num_inference_steps=4, guidance_scale=1.0, latents=lat).images[0]
+            else:
+                g = torch.Generator("cuda").manual_seed(s * 100003 + i)
+                im = pipe(prompt=md["prompt"], height=res, width=res, num_inference_steps=4, guidance_scale=1.0, generator=g).images[0]
+            tmp = f"{d}/.tmp_{s:04d}.png"; im.save(tmp); os.replace(tmp, p); n += 1  # temp file outside samples/ so a crash never leaves a stray .png that scorers or counters would pick up
+            if n % 100 == 0: out.commit()
     dt = time.time() - t0
-    stats = dict(tag=tag, imgs=n, sec=dt, sec_per_img=dt / max(n, 1), peak_gb=torch.cuda.max_memory_allocated() / 1e9, dit_gb=tbytes / 1e9, quant=quant, hybrid=hybrid, restored_params=(tbytes_hyb if hybrid else 0))
-    json.dump(stats, open(f"/out/{tag}/stats.json", "w")); out.commit()
+    n_disk = sum(len(os.listdir(f"/out/{tag}/{d_}/samples")) for d_ in os.listdir(f"/out/{tag}") if os.path.isdir(f"/out/{tag}/{d_}/samples"))
+    # on a resumed run `n` counts only the images generated in THIS call; timing is per generated image, and imgs is the total on disk.
+    stats = dict(tag=tag, imgs=n_disk, imgs_generated_this_call=n, sec=dt, sec_per_img=(dt / n if n else None), peak_gb=torch.cuda.max_memory_allocated() / 1e9, dit_gb=tbytes / 1e9, quant_meta_gb=tmeta / 1e9, dit_gb_total=(tbytes + tmeta) / 1e9, quant=quant, hybrid=hybrid, restored_params=(tbytes_hyb if hybrid else 0))
+    sp = f"/out/{tag}/stats.json"
+    if n or not os.path.exists(sp): json.dump(stats, open(sp, "w"))
+    out.commit()
     return stats
 
 @app.local_entrypoint()
-def main(system: str = "ref", te: str = "own", seeds: str = "0,1,2,3", res: int = 512, limit: int = 0, tag: str = "", quant: str = "none", bench: str = "geneval", hybrid: str = "", hybrid_from: str = "ref", dtype: str = "bf16"):
+def main(system: str = "ref", te: str = "own", seeds: str = "0,1,2,3", res: int = 512, limit: int = 0, tag: str = "", quant: str = "none", bench: str = "geneval", hybrid: str = "", hybrid_from: str = "ref", dtype: str = "bf16", noise: str = "cuda", spawn: bool = False):
     tag = tag or f"{system}{'_' + quant if quant != 'none' else ''}_r{res}"
-    print(gen.remote(system, te, [int(x) for x in seeds.split(",")], res, limit, tag, quant, bench, hybrid, hybrid_from, dtype))
+    a = (system, te, [int(x) for x in seeds.split(",")], res, limit, tag, quant, bench, hybrid, hybrid_from, dtype, noise)
+    print(gen.spawn(*a).object_id if spawn else gen.remote(*a))  # --spawn: server-side call id, client may exit (use with modal run --detach)

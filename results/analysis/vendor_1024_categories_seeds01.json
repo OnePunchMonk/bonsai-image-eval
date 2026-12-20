@@ -1,0 +1,38 @@
+{
+ "gl_gemlite_r1024": {
+  "overall": 0.67797894727416,
+  "color_attr": 0.495,
+  "colors": 0.8191489361702128,
+  "counting": 0.64375,
+  "position": 0.375,
+  "single_object": 0.9875,
+  "two_object": 0.7474747474747475
+ },
+ "bin_prism_vcpu_r1024": {
+  "overall": 0.6843925066265492,
+  "color_attr": 0.505,
+  "colors": 0.8138297872340425,
+  "counting": 0.6875,
+  "position": 0.36,
+  "single_object": 0.9875,
+  "two_object": 0.7525252525252525
+ },
+ "bin_r1024": {
+  "overall": 0.705631402679275,
+  "color_attr": 0.58,
+  "colors": 0.8085106382978723,
+  "counting": 0.6375,
+  "position": 0.43,
+  "single_object": 1.0,
+  "two_object": 0.7777777777777778
+ },
+ "ref_r1024": {
+  "overall": 0.8327598234114193,
+  "color_attr": 0.645,
+  "colors": 0.8936170212765957,
+  "counting": 0.875,
+  "position": 0.67,
+  "single_object": 0.99375,
+  "two_object": 0.9191919191919192
+ }
+}

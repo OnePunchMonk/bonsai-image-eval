@@ -1,9 +1,9 @@
 """Paired analysis for lesion / guidance / baseline runs. Unit = prompt (GenEval overall = mean of 6 category means). Compares on matched seeds."""
 import json, re, os, subprocess, numpy as np, pandas as pd
-rng = np.random.default_rng(3); B = 3000; os.makedirs("res", exist_ok=True)
+rng = np.random.default_rng(3); B = 3000; os.makedirs(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "analysis"), exist_ok=True)
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 def get(tag):
-    p = f"res/{tag}_results.jsonl"
-    if not os.path.exists(p): subprocess.run(["modal", "volume", "get", "bonsai-out", f"{tag}/results.jsonl", p, "--force"], capture_output=True)
+    p = os.path.join(ROOT, "results", "runs", tag, "results.jsonl")
     return p if os.path.exists(p) else None
 def load(tag, seeds=None):
     p = get(tag)
@@ -20,7 +20,7 @@ def paired(a, b, signs=(1, -1)):  # estimate and CI of overall(a) - overall(b)
     return f(idx), *np.percentile(bs, [2.5, 97.5])
 def cat(d, c): return float(d.loc[d.tag == c, "correct"].mean())
 # parameter counts per class from the tensor headers
-H = json.load(open("lesion/headers.json"))["ref"]; num = lambda s: int(np.prod(s))
+H = json.load(open(os.path.join(ROOT, "results", "analysis", "headers.json")))["ref"]; num = lambda s: int(np.prod(s))  # headers.json made by make_headers.py
 def tags(k):
     m = re.match(r"transformer_blocks\.(\d+)\.(.*)", k); n = re.match(r"single_transformer_blocks\.(\d+)\.(.*)", k); t = set()
     if m and re.fullmatch(r"attn\.(to_q|to_k|to_v|to_out\.0)\.weight", m.group(2)): t |= {"dbl_img_attn"}
@@ -47,7 +47,7 @@ if ref0 is not None and bin0 is not None:
         if v is not None:
             est, lo, hi = paired(ref0, v); row.update(rev_overall=overall(v), rev_drop=est, rev_drop_lo=lo, rev_drop_hi=hi, rev_damage_frac=est / (r - b), rev_drop_per_Mparam=est / (P[c] / 1e6))
         rows.append(row)
-    t = pd.DataFrame(rows); t.to_csv("res/lesion_table.csv", index=False); pd.set_option("display.width", 250); pd.set_option("display.float_format", "{:.3f}".format); print(t.to_string(index=False))
+    t = pd.DataFrame(rows); t.to_csv(os.path.join(ROOT, "results", "analysis", "lesion_table.csv"), index=False); pd.set_option("display.width", 250); pd.set_option("display.float_format", "{:.3f}".format); print(t.to_string(index=False))
     # AG / steps vs same-seed reference
     for tag in ["ag_0p5_r512", "ag_1_r512", "ag_2_r512", "steps_8_r512"]:
         d = load(tag, S0)
@@ -61,4 +61,4 @@ for tag, base in [("cfgbin_1p5_r512", bin01), ("cfgbin_2_r512", bin01), ("cfgbin
 for tag in ["ref_hqq3g64_r512", "ref_hqq2g64_r512", "ref_hqq2g128_r512", "bin_fp16_r512", "ref_fp16_r512", "bin_now_r512", "ref_now_r512"]:
     d = load(tag)
     if d is not None: out[tag] = dict(overall=overall(d), counting=cat(d, "counting"), position=cat(d, "position"))
-json.dump(out, open("res/lesion_analysis.json", "w"), indent=1); print(json.dumps(out, indent=1))
+json.dump(out, open(os.path.join(ROOT, "results", "analysis", "lesion_analysis.json"), "w"), indent=1); print(json.dumps(out, indent=1))

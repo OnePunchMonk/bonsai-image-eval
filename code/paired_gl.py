@@ -1,3 +1,4 @@
+# SUPERSEDED by run_analysis.py family 'vendor_path'. WARNING: this script compares the Gemlite runs (Prism 4-bit text encoder) with bin_r512 (FP16 encoder); the encoder-matched baseline is bin_prism_r512.
 import sys; sys.argv=['x']
 exec(open('paired.py').read().split("res = {}")[0])
 P={t:pp(load(t)) for t in ["ref_r512","bin_r512","gl_gemlite_r512","gl_unpacked_r512"]}

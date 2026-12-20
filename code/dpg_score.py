@@ -21,6 +21,7 @@ def score(tag: str):
     r = subprocess.run(["python", "/ella/dpg_bench/compute_dpg_bench.py", "--image-root-path", f"/out/{tag}", "--resolution", "1024", "--pic-num", "1",
                         "--csv", "/ella/dpg_bench/dpg_bench.csv", "--res-path", res, "--vqa-model", "mplug"], capture_output=True, text=True, cwd="/ella")
     print(r.stdout[-1800:]); print(r.stderr[-1500:])
+    if r.returncode != 0: raise RuntimeError(f"compute_dpg_bench.py exited {r.returncode}")
     per = {}
     for l in open(res):
         if l.startswith(f"/out/{tag}/") and l.count(",") >= 2:
